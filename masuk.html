@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk | Grow Edu</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://groweduid.github.io/masuk">
+<meta property="og:url" content="https://groweduid.github.io/masuk">
+<meta name="description" content="Masuk ke akun Grow Edu untuk orang tua, pengajar, dan admin.">
+<meta property="og:title" content="Masuk | Grow Edu">
+<meta property="og:description" content="Masuk ke akun Grow Edu untuk orang tua, pengajar, dan admin.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta name="theme-color" content="#c3e645">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="/gaya.css">
+</head>
+<body>
+
+<div class="sheet">
+<header class="top bar">
+  <a class="word" href="/"><img src="/logo.png" alt="Grow Edu" width="143" height="56"></a>
+  <span class="kecil" id="akun"></span><button class="btn line" id="keluar" type="button" hidden>Keluar</button>
+</header>
+
+<main class="band ruang">
+  <div class="masuk" id="tunggu"><p role="status">Memeriksa akun</p></div>
+  <div class="masuk" id="pintu" hidden><h1 id="judul">Masuk</h1><p id="ajak">Untuk orang tua, pengajar, dan admin Grow Edu.</p>
+    <button class="btn line google" id="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24V28h12c-.2 1.9-1.5 4.800-4.400 6.700l6.800 5.300C42.500 36.300 45 31 45 24.500z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-1.900 14.500-5.300l-6.900-5.300c-1.800 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.800-12.500-9.100l-7.100 5.500C8 41.100 15.400 46 24 46z"/><path fill="#FBBC05" d="M11.500 28.500c-.5-1.400-.7-2.900-.7-4.500s.3-3.100.7-4.500L4.400 14C2.900 17 2 20.400 2 24s.9 7 2.400 10l7.100-5.500z"/><path fill="#EA4335" d="M24 10.400c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.100 29.900 2 24 2 15.400 2 8 6.900 4.400 14l7.100 5.500c1.800-5.300 6.700-9.100 12.500-9.100z"/></svg><span>Lanjutkan dengan Google</span></button>
+    <p class="atau"><span>atau pakai email</span></p>
+    <form id="masuk" novalidate>
+      <div><label class="t" for="email">Email</label><input class="isian" id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div><label class="t" for="sandi">Kata sandi</label><div class="sandi"><input class="isian" id="sandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" id="lihat" aria-pressed="false" aria-controls="sandi">Lihat</button></div></div>
+      <p class="err" role="alert" id="galat"></p>
+      <button class="btn dark" id="tombol" type="submit">Masuk</button>
+      <div class="pilihan"><button class="lupa" id="lupa" type="button">Lupa kata sandi?</button><button class="lupa" id="mode" type="button">Pertama kali masuk</button></div>
+      <p class="info" role="status" id="kabar"></p>
+    </form></div>
+  <div class="masuk" id="verif" hidden><h1>Cek email Anda</h1><p>Kami perlu memastikan <b class="surel"></b> benar milik Anda. Buka tautan di email dari Grow Edu, lalu kembali ke sini. Cek juga folder spam.</p><button class="btn dark" id="sudah" type="button">Saya sudah membuka tautannya</button><button class="lupa" id="kirimUlang" type="button">Kirim ulang email</button><p class="info" role="status" id="kabarVerif"></p></div>
+  <div class="masuk" id="tolak" hidden><h1>Akun belum terdaftar</h1><p>Akun <b class="surel"></b> belum diberi akses. Minta admin Grow Edu mendaftarkan alamat email ini, lalu periksa lagi.</p><button class="btn dark" id="ulang" type="button">Periksa lagi</button><button class="lupa" id="lain" type="button">Pakai akun lain</button></div>
+  <div id="ruang" hidden>
+    <div class="saring menu" id="menu" role="group" aria-label="Menu ruang"></div>
+    <section id="r-pendaftar" hidden>
+      <div class="kepala"><h1>Pendaftar</h1><p id="jumlah" role="status"></p></div>
+      <div class="alat"><input class="isian" id="cari" type="search" placeholder="Cari nama atau nomor" aria-label="Cari nama atau nomor"><div class="saring" id="saring" role="group" aria-label="Saring status"></div></div>
+      <div id="daftar"></div><div class="kosong" id="kosong" hidden></div>
+    </section>
+    <section id="r-siswa" hidden>
+      <div class="kepala"><h1>Siswa</h1><button class="btn dark" id="bukaSiswa" type="button" aria-expanded="false" aria-controls="formSiswa">Tambah siswa</button></div>
+      <form class="kotak" id="formSiswa" novalidate hidden>
+        <div><label class="t" for="sNama">Nama panggilan anak</label><input class="isian" id="sNama" maxlength="40" autocomplete="off" required></div>
+        <div><label class="t" for="sJenjang">Jenjang</label><select class="isian" id="sJenjang"><option>SD</option><option>SMP</option><option>SMA</option></select></div>
+        <div><label class="t" for="sProgram">Program</label><select class="isian" id="sProgram"><option>Pendampingan PR</option><option>Belajar kelompok</option><option>Persiapan ujian</option></select></div>
+        <fieldset class="penuh"><legend>Orang tua atau wali</legend><div id="sWali"></div></fieldset>
+        <div class="penuh"><button class="btn dark" type="submit">Simpan siswa</button><p class="info" role="status" id="sKabar"></p></div>
+      </form>
+      <div id="listSiswa"></div><div class="kosong" id="kosongSiswa" hidden></div>
+    </section>
+    <section id="r-akun" hidden>
+      <div class="kepala"><h1>Akun</h1><p id="jumlahAkun" role="status"></p></div>
+      <form class="kotak" id="formAkun" novalidate>
+        <div><label class="t" for="aNama">Nama</label><input class="isian" id="aNama" maxlength="80" autocomplete="off" required></div>
+        <div><label class="t" for="aEmail">Email</label><input class="isian" id="aEmail" type="email" inputmode="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
+        <div><label class="t" for="aRole">Peran</label><select class="isian" id="aRole"><option value="ortu">Orang tua/Wali</option><option value="pengajar">Pengajar</option><option value="superadmin">Super Admin</option></select></div>
+        <p class="penuh kecil" id="aTentang"></p>
+        <div class="penuh"><button class="btn dark" type="submit">Tambah akun</button><p class="info" role="status" id="aKabar"></p></div>
+      </form>
+      <div id="listAkun"></div>
+    </section>
+    <section id="r-wali" hidden><div class="kepala"><h1 id="sapa"></h1></div><div id="listWali"></div><div class="kosong" id="kosongWali" hidden></div></section>
+  </div>
+</main>
+
+</div>
+
+<script type="module" src="/masuk.js"></script>
+</body>
+</html>

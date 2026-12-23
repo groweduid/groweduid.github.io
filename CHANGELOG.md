@@ -1,5 +1,13 @@
 # Riwayat perubahan
 
+## v10
+- Tombol Masuk di samping tombol Daftar, satu halaman `/masuk` untuk semua peran
+- Tiga peran: Super Admin, Pengajar, Orang tua/Wali
+- Masuk dengan Google atau email dan kata sandi
+- Super Admin menambah, mengubah, dan mencabut akun dari situs
+- Data siswa dan catatan perkembangan yang bisa dibaca orang tua
+- Perlu aturan-firestore-v3
+
 ## v9
 - Login pengajar memakai email dan kata sandi dari Firebase Authentication
 - Daftar pengajar disimpan di Firestore, tidak lagi ditulis di aturan

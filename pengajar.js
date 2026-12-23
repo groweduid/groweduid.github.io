@@ -1,56 +1,9 @@
-import {SDK,config} from '/firebase.js';
-const $=i=>document.getElementById(i);
+// Ruang pengajar: daftar pendaftar, data siswa, dan catatan perkembangan.
 const STATUS=['Baru','Dihubungi','Diproses','Diterima','Ditolak'];
-const tampil=id=>['tunggu','pintu','tolak','dasbor'].forEach(x=>$(x).hidden=x!==id);
-const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak);return n};
-const tgl=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
-try{
-const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`${SDK}firebase-${m}.js`)));
-const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
-auth.languageCode='id';
-let henti,pilih='Semua',data=[],kartu=new Map();
-
-/* ---- Masuk dan keluar ---- */
-// Akun dibuat admin di Firebase Authentication. Yang boleh melihat data hanya
-// akun yang UID-nya tercatat di koleksi "pengajar" (dijaga aturan Firestore).
-const PESAN={'auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Email atau kata sandi salah.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/user-disabled':'Akun ini dinonaktifkan. Hubungi admin Grow Edu.','auth/too-many-requests':'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.','auth/operation-not-allowed':'Login email belum diaktifkan di Firebase.','auth/configuration-not-found':'Authentication belum diaktifkan di Firebase.'};
-const pesan=e=>PESAN[e.code]??'Belum berhasil. Periksa koneksi internet, lalu coba lagi.';
-const sah=()=>$('email').value.trim()&&$('email').checkValidity();
-$('masuk').onsubmit=async e=>{e.preventDefault();$('galat').textContent=$('kabar').textContent='';
-  if(!sah()){$('galat').textContent='Tulis alamat email dengan benar.';return $('email').focus()}
-  if(!$('sandi').value){$('galat').textContent='Isi kata sandi.';return $('sandi').focus()}
-  $('tombol').disabled=true;$('tombol').textContent='Memeriksa';
-  try{await A.signInWithEmailAndPassword(auth,$('email').value.trim(),$('sandi').value);$('sandi').value=''}
-  catch(x){console.error(x.code);$('galat').textContent=pesan(x);$('sandi').select()}
-  $('tombol').disabled=false;$('tombol').textContent='Masuk'};
-$('lihat').onclick=()=>{const buka=$('sandi').type==='password';$('sandi').type=buka?'text':'password';$('lihat').textContent=buka?'Tutup':'Lihat';$('lihat').setAttribute('aria-pressed',buka)};
-$('lupa').onclick=async()=>{$('galat').textContent=$('kabar').textContent='';
-  if(!sah()){$('galat').textContent='Isi email Anda dulu, lalu tekan Lupa kata sandi.';return $('email').focus()}
-  $('lupa').disabled=true;
-  try{await A.sendPasswordResetEmail(auth,$('email').value.trim());$('kabar').textContent='Kalau email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek juga folder spam.'}
-  catch(x){if(x.code==='auth/user-not-found')$('kabar').textContent='Kalau email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek juga folder spam.';else $('galat').textContent=pesan(x)}
-  $('lupa').disabled=false};
-$('keluar').onclick=()=>A.signOut(auth);
-$('ulang').onclick=()=>buka(auth.currentUser);
-const gagalMuat=e=>{console.error(e);tampil('pintu');$('galat').textContent=e.code==='permission-denied'?'Aturan Firestore belum mengizinkan akun ini. Periksa tab Rules di Firebase.':'Data belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.'};
-const buka=async u=>{
-  henti?.();henti=null;data=[];kartu.clear();$('daftar').replaceChildren();
-  $('akun').textContent=u?.email??'';$('keluar').hidden=!u;
-  if(!u)return tampil('pintu');
-  tampil('tunggu');
-  let profil;try{profil=await F.getDoc(F.doc(db,'pengajar',u.uid))}catch(e){return gagalMuat(e)}
-  if(auth.currentUser?.uid!==u.uid)return;
-  if(!profil?.exists()){$('siapa').textContent=u.email;$('uid').textContent=u.uid;return tampil('tolak')}
-  $('akun').textContent=profil.data().nama||u.email;
-  henti=F.onSnapshot(F.query(F.collection(db,'pendaftar'),F.orderBy('dibuat','desc'),F.limit(500)),s=>{
-    data=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));tampil('dasbor');gambar()},
-  gagalMuat);
-};
-A.onAuthStateChanged(auth,buka);
-
-/* ---- Daftar pendaftar ---- */
-const simpan=(id,isi)=>F.updateDoc(F.doc(db,'pendaftar',id),{...isi,diubahOleh:auth.currentUser.email,diubahPada:F.serverTimestamp()});
+export function pendaftar({$,el,F,db,user,tgl,gagal}){
+let pilih='Semua',data=[],kartu=new Map();
+const simpan=(id,isi)=>F.updateDoc(F.doc(db,'pendaftar',id),{...isi,diubahOleh:user.email,diubahPada:F.serverTimestamp()});
 const buat=d=>{
   const k={},judul=el('h2'),info=el('p',{className:'kecil'}),minat=el('p'),cat=el('p',{className:'kecil'}),kabar=el('p',{className:'info'});kabar.setAttribute('role','status');
   const wa=el('a',{className:'btn dark',target:'_blank',rel:'noopener',textContent:'Hubungi lewat WhatsApp'});
@@ -83,4 +36,39 @@ const gambar=()=>{
   $('kosong').hidden=lihat.length>0;
   $('kosong').replaceChildren(el('h2',{textContent:data.length?'Tidak ada yang cocok':'Belum ada pendaftar'}),el('p',{textContent:data.length?'Ubah kata pencarian atau pilih status lain.':'Pendaftaran dari situs akan muncul di sini secara otomatis.'}))};
 $('cari').oninput=gambar;
-}catch(e){console.error(e);tampil('pintu');$('masuk').hidden=true;$('pintu').querySelector('p').textContent='Halaman ini belum bisa dimuat. Periksa koneksi internet, lalu muat ulang.'}
+F.onSnapshot(F.query(F.collection(db,'pendaftar'),F.orderBy('dibuat','desc'),F.limit(500)),s=>{data=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));gambar()},gagal);
+}
+
+export function siswa({$,el,F,db,user,tgl,hapus,kabarkan,gagal}){
+  let ortu=[],data=[];const kartu=new Map();
+  // Daftar centang orang tua, diambil dari akun berperan Orang tua/Wali
+  const isiWali=(kotak,dipilih)=>{const ada=new Set(ortu.map(o=>o.email)),semua=[...ortu,...dipilih.filter(e=>!ada.has(e)).map(e=>({email:e,nama:'Akun sudah dicabut'}))];
+    kotak.replaceChildren(...semua.map(o=>{const c=el('input',{type:'checkbox',value:o.email,checked:dipilih.includes(o.email)});return el('label',{className:'setuju'},c,el('span',{textContent:`${o.nama}, ${o.email}`}))}));
+    if(!semua.length)kotak.append(el('p',{className:'kecil',textContent:user.role==='superadmin'?'Belum ada akun orang tua. Tambahkan dulu di menu Akun.':'Belum ada akun orang tua. Minta Super Admin menambahkannya.'}))};
+  const dicentang=k=>[...k.querySelectorAll(':checked')].map(c=>c.value);
+  $('bukaSiswa').onclick=()=>{const b=$('formSiswa').hidden;$('formSiswa').hidden=!b;$('bukaSiswa').setAttribute('aria-expanded',b);$('bukaSiswa').textContent=b?'Tutup formulir':'Tambah siswa';if(b)$('sNama').focus()};
+  $('formSiswa').onsubmit=async e=>{e.preventDefault();const nama=$('sNama').value.trim(),wali=dicentang($('sWali'));
+    if(!nama){$('sKabar').textContent='Isi nama panggilan anak.';return $('sNama').focus()}
+    if(wali.length>4){$('sKabar').textContent='Pilih paling banyak 4 orang tua atau wali.';return}
+    if(await kabarkan($('sKabar'),()=>F.addDoc(F.collection(db,'siswa'),{nama,jenjang:$('sJenjang').value,program:$('sProgram').value,wali,dibuat:F.serverTimestamp()}),`${nama} sudah ditambahkan`)){$('sNama').value='';isiWali($('sWali'),[])}};
+  const buat=id=>{
+    const k={},judul=el('h2'),info=el('p',{className:'kecil'}),kabar=el('p',{className:'info'}),kabarW=el('p',{className:'info'}),ct=el('textarea',{className:'isian',rows:3,maxLength:2000}),daftar=el('div',{className:'jurnal'}),pilihW=el('div'),koleksi=F.collection(db,'siswa',id,'catatan');
+    kabar.setAttribute('role','status');kabarW.setAttribute('role','status');ct.id='c-'+id;
+    const kirim=el('button',{className:'btn dark',type:'button',textContent:'Kirim catatan'});
+    kirim.onclick=async()=>{const isi=ct.value.trim();if(!isi){kabar.textContent='Tulis catatannya dulu.';return ct.focus()}kirim.disabled=true;
+      if(await kabarkan(kabar,()=>F.addDoc(koleksi,{isi,oleh:user.nama,dibuat:F.serverTimestamp()}),'Catatan tersimpan'))ct.value='';kirim.disabled=false};
+    const simpanW=el('button',{className:'btn line',type:'button',textContent:'Simpan orang tua'});
+    simpanW.onclick=()=>{const w=dicentang(pilihW);if(w.length>4){kabarW.textContent='Pilih paling banyak 4 orang tua atau wali.';return}kabarkan(kabarW,()=>F.updateDoc(F.doc(db,'siswa',id),{wali:w}),'Orang tua tersimpan')};
+    const buang=hapus('Hapus siswa','Ya, hapus siswa dan semua catatannya',()=>kabarkan(kabarW,async()=>{for(;;){const s=await F.getDocs(F.query(koleksi,F.limit(200)));if(!s.docs.length)break;const b=F.writeBatch(db);s.docs.forEach(x=>b.delete(x.ref));await b.commit()}await F.deleteDoc(F.doc(db,'siswa',id))},''));
+    const det=el('details',{},el('summary',{textContent:'Catatan dan orang tua'}),el('div',{className:'rinci'},el('div',{},el('label',{className:'t',htmlFor:'c-'+id,textContent:'Catatan perkembangan baru'}),ct,el('div',{className:'aksi'},kirim),kabar,daftar),el('div',{},el('p',{className:'t',textContent:'Orang tua atau wali yang bisa membaca'}),pilihW,el('div',{className:'aksi'},simpanW),kabarW,buang)));
+    det.ontoggle=()=>{if(!det.open||k.henti)return;k.henti=F.onSnapshot(F.query(koleksi,F.orderBy('dibuat','desc'),F.limit(50)),s=>daftar.replaceChildren(...s.docs.map(x=>{const c=x.data({serverTimestamps:'estimate'});return el('article',{},el('p',{textContent:c.isi}),el('p',{className:'kecil',textContent:`${c.oleh}, ${c.dibuat?.toDate?tgl.format(c.dibuat.toDate()):''}`}),hapus('Hapus','Ya, hapus catatan',()=>kabarkan(kabar,()=>F.deleteDoc(x.ref),'')))})),e=>{console.error(e);kabar.textContent='Catatan belum bisa dimuat.'})};
+    k.n=el('article',{className:'siswa'},judul,info,det);
+    k.isi=d=>{k.d=d;judul.textContent=d.nama;info.textContent=`${d.jenjang}, ${d.program}. ${d.wali.length?d.wali.length+' orang tua terhubung':'Belum terhubung ke orang tua'}`;k.wali()};
+    k.wali=()=>isiWali(pilihW,k.d.wali);return k};
+  F.onSnapshot(F.query(F.collection(db,'akses'),F.where('role','==','ortu')),s=>{ortu=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>a.nama.localeCompare(b.nama));isiWali($('sWali'),dicentang($('sWali')));kartu.forEach(k=>k.wali())},gagal);
+  F.onSnapshot(F.collection(db,'siswa'),s=>{data=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.nama.localeCompare(b.nama));
+    const ada=new Set(data.map(d=>d.id));for(const[id,k]of kartu)if(!ada.has(id)){k.henti?.();k.n.remove();kartu.delete(id)}
+    data.forEach(d=>{const lama=kartu.get(d.id);if(!lama)kartu.set(d.id,buat(d.id));kartu.get(d.id).isi(d)});
+    data.forEach((d,i)=>{const n=kartu.get(d.id).n;if($('listSiswa').children[i]!==n)$('listSiswa').insertBefore(n,$('listSiswa').children[i]??null)});
+    $('kosongSiswa').hidden=data.length>0;$('kosongSiswa').replaceChildren(el('h2',{textContent:'Belum ada siswa'}),el('p',{textContent:'Tambahkan siswa, lalu hubungkan ke akun orang tuanya supaya catatan perkembangan bisa mereka baca.'}))},gagal);
+}
