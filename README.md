@@ -1,29 +1,16 @@
 # Website Grow Edu
 
-Situs statis satu berkas (`index.html`). Tidak perlu proses build.
+Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses build.
 
-## Mengisi data
+- `index.html`, `tentang.html`, `program.html`, `metode.html`: halaman situs
+- `situs.js`: data dan perilaku situs (nomor WhatsApp, alamat, pengajar, program, tahap belajar)
+- `gaya.css`: tampilan
+- `logo.png`, `favicon.png`: logo dan ikon tab
 
-Buka `index.html`, cari `ISI DATA GROW EDU DI SINI`, lalu isi:
+## Mengubah nomor WhatsApp atau alamat
 
-- `WA`: nomor WhatsApp, format `62812xxxxxxx`
-- `ALAMAT`: alamat lengkap
-- `RANCANGAN`: ganti `true` jadi `false` setelah semua isi disetujui
+Buka `situs.js`, ubah `WA` dan `ALAMAT` di bagian paling atas. Berlaku untuk semua halaman.
 
-Selama `RANCANGAN` bernilai `true`, situs menampilkan pita rancangan, catatan contoh, dan panduan brand, serta meminta mesin pencari tidak mengindeksnya.
+## Memperbarui situs
 
-## Logo
-
-Logo dan ikon tab sudah tertanam di dalam `index.html`, jadi tidak perlu mengunggah berkas gambar terpisah.
-
-## Menayangkan di GitHub Pages
-
-1. Buat repo Public bernama `NAMA.github.io`. `NAMA` harus sama persis dengan nama akun atau organisasi GitHub pemilik repo.
-2. Klik Add file, lalu Upload files. Masukkan `index.html` dan `README.md` langsung di halaman utama repo, bukan di dalam folder.
-3. Klik Commit changes.
-4. Buka Settings, lalu Pages. Pada Source pilih "Deploy from a branch", branch `main`, folder `/ (root)`, lalu Save.
-5. Tunggu beberapa menit, lalu buka `https://NAMA.github.io`.
-
-Untuk memperbarui situs, unggah `index.html` baru dengan nama yang sama.
-
-Grow Edu Group
+Unggah file dengan nama yang sama ke halaman utama repo (bukan di dalam folder), lalu Commit changes.
