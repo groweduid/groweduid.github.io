@@ -70,19 +70,53 @@ if(tabs.length){let now=0;try{now=+sessionStorage.getItem('program')||0;sessionS
 
 /* Penyusun pesan WhatsApp */
 const form=$('askForm'),val=n=>form.elements[n].value;
+let show=()=>{};
+if(form){
 const glides=[...form.querySelectorAll('.seg,.kartu')].map(b=>glide(b,()=>b.querySelector(':checked').parentNode));
 const text=()=>{const m=$('more').value.trim();return `Halo Grow Edu, anak saya sekarang di jenjang ${val('level')}. Saya ingin tahu tentang ${val('prog')}.${m?' '+m:''}`};
-const show=()=>{$('msg').textContent=text();$('hit').textContent=$('more').value.length+' dari 300';$('stat').textContent='';glides.forEach(g=>g())};
+show=()=>{$('msg').textContent=text();$('hit').textContent=$('more').value.length+' dari 300';$('stat').textContent='';glides.forEach(g=>g())};
 form.addEventListener('input',show);show();
 form.addEventListener('submit',e=>{e.preventDefault();
   if(!WA){$('stat').textContent='Nomor WhatsApp belum diisi. Salin pesannya untuk sementara.';return}
   const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent(text())}`;a.target='_blank';a.rel='noopener';a.click()});
 let okT;$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(text());b.classList.add('ok');$('salin').textContent='Pesan tersalin';clearTimeout(okT);okT=setTimeout(()=>{b.classList.remove('ok');$('salin').textContent=''},1800)}catch{$('stat').textContent='Pesan tidak bisa disalin otomatis. Pilih teks di atas, lalu salin.'}});
+}
+
+/* Formulir pendaftaran online */
+const reg=$('daftarForm');
+if(reg){
+  const R=n=>reg.elements[n],gl=[...reg.querySelectorAll('.seg,.kartu')].map(b=>glide(b,()=>b.querySelector(':checked').parentNode));
+  // 0812..., 812..., +62 812... menjadi 62812...; nomor negara lain dibiarkan
+  const rapikanWA=v=>{const n=v.replace(/[^0-9]/g,'').replace(/^00/,'');return n.startsWith('0')?'62'+n.slice(1):n.startsWith('8')&&!v.trim().startsWith('+')?'62'+n:n};
+  const salah=(n,t)=>{$('e-'+n).textContent=t;R(n).setAttribute('aria-invalid',t?'true':'false');return !t};
+  const cek={
+    ortu:()=>salah('ortu',R('ortu').value.trim().length>=2?'':'Isi nama orang tua atau wali.'),
+    wa:()=>salah('wa',/^[1-9][0-9]{8,14}$/.test(rapikanWA(R('wa').value))?'':'Isi nomor WhatsApp aktif, misalnya 0812 3456 7890.'),
+    setuju:()=>salah('setuju',R('setuju').checked?'':'Centang persetujuan supaya kami boleh menghubungi Anda.')};
+  reg.addEventListener('input',e=>{gl.forEach(g=>g());const n=e.target.name;if(cek[n]&&R(n).getAttribute('aria-invalid')==='true')cek[n]();$('hit').textContent=R('catatan').value.length+' dari 500'});
+  reg.addEventListener('submit',async e=>{e.preventDefault();
+    const gagal=Object.keys(cek).filter(n=>!cek[n]());if(gagal.length)return R(gagal[0]).focus();
+    if(R('situsweb').value)return;
+    const b=$('kirim');b.disabled=true;b.textContent='Mengirim';$('stat').textContent='';
+    try{
+      const {SDK,config}=await import('/firebase.js');
+      const [{initializeApp},F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore-lite.js')]);
+      reg.db||=F.getFirestore(initializeApp(config));
+      const kirim=F.addDoc(F.collection(reg.db,'pendaftar'),{ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim(),setuju:true,status:'Baru',dibuat:F.serverTimestamp()});
+      await Promise.race([kirim,new Promise((_,x)=>setTimeout(()=>x(new Error('lama')),20000))]);
+      $('halo').textContent=R('ortu').value.trim();
+      $('lanjut').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Halo Grow Edu, saya ${R('ortu').value.trim()}. Saya baru mengisi formulir pendaftaran untuk jenjang ${R('level').value}, ${R('prog').value}.`)}`;
+      reg.hidden=true;$('sukses').hidden=false;$('sukses').focus();
+    }catch(x){console.error(x);b.disabled=false;b.textContent='Kirim pendaftaran';
+      $('stat').textContent='Pendaftaran belum terkirim. Periksa koneksi internet lalu coba lagi, atau hubungi kami lewat WhatsApp.'}
+  });
+}
+
 document.addEventListener('click',e=>{
   const q=e.target.closest('[data-ask]'),s=e.target.closest('a[href="#tanya"]'),c=e.target.closest('[data-prog]');
   if(c)try{sessionStorage.setItem('program',c.dataset.prog)}catch{}
-  if(q){[...form.elements.prog].find(r=>r.value===q.dataset.ask).checked=true;show();$('tanya').scrollIntoView()}
-  if(s){e.preventDefault();$('tanya').scrollIntoView();form.querySelector('[name=level]:checked').focus({preventScroll:true})}
+  if(q&&form){[...form.elements.prog].find(r=>r.value===q.dataset.ask).checked=true;show();$('tanya').scrollIntoView()}
+  if(s&&form){e.preventDefault();$('tanya').scrollIntoView();form.querySelector('[name=level]:checked').focus({preventScroll:true})}
 });
 
 /* ---- Tanaman yang tumbuh mengikuti scroll ---- */
