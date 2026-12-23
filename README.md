@@ -25,3 +25,5 @@ Logo dan ikon tab sudah tertanam di dalam `index.html`, jadi tidak perlu mengung
 5. Tunggu beberapa menit, lalu buka `https://NAMA.github.io`.
 
 Untuk memperbarui situs, unggah `index.html` baru dengan nama yang sama.
+
+Grow Edu Group
