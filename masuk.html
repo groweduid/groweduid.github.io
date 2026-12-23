@@ -37,10 +37,9 @@
       <div><label class="t" for="sandi">Kata sandi</label><div class="sandi"><input class="isian" id="sandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" id="lihat" aria-pressed="false" aria-controls="sandi">Lihat</button></div></div>
       <p class="err" role="alert" id="galat"></p>
       <button class="btn dark" id="tombol" type="submit">Masuk</button>
-      <div class="pilihan"><button class="lupa" id="lupa" type="button">Lupa kata sandi?</button><button class="lupa" id="mode" type="button">Pertama kali masuk</button></div>
+      <div class="pilihan"><button class="lupa" id="lupa" type="button">Lupa kata sandi?</button></div>
       <p class="info" role="status" id="kabar"></p>
     </form></div>
-  <div class="masuk" id="verif" hidden><h1>Cek email Anda</h1><p>Kami perlu memastikan <b class="surel"></b> benar milik Anda. Buka tautan di email dari Grow Edu, lalu kembali ke sini. Cek juga folder spam.</p><button class="btn dark" id="sudah" type="button">Saya sudah membuka tautannya</button><button class="lupa" id="kirimUlang" type="button">Kirim ulang email</button><p class="info" role="status" id="kabarVerif"></p></div>
   <div class="masuk" id="tolak" hidden><h1>Akun belum terdaftar</h1><p>Akun <b class="surel"></b> belum diberi akses. Minta admin Grow Edu mendaftarkan alamat email ini, lalu periksa lagi.</p><button class="btn dark" id="ulang" type="button">Periksa lagi</button><button class="lupa" id="lain" type="button">Pakai akun lain</button></div>
   <div id="ruang" hidden>
     <div class="saring menu" id="menu" role="group" aria-label="Menu ruang"></div>
@@ -67,9 +66,23 @@
         <div><label class="t" for="aEmail">Email</label><input class="isian" id="aEmail" type="email" inputmode="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
         <div><label class="t" for="aRole">Peran</label><select class="isian" id="aRole"><option value="ortu">Orang tua/Wali</option><option value="pengajar">Pengajar</option><option value="superadmin">Super Admin</option></select></div>
         <p class="penuh kecil" id="aTentang"></p>
+        <div><label class="t" for="aCara">Cara masuk</label><select class="isian" id="aCara"><option value="google">Akun Google</option><option value="sandi">Email dan kata sandi</option></select></div>
+        <div id="aSandiKotak" hidden><label class="t" for="aSandi">Kata sandi awal</label><input class="isian" id="aSandi" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <p class="penuh kecil" id="aCaraInfo"></p>
         <div class="penuh"><button class="btn dark" type="submit">Tambah akun</button><p class="info" role="status" id="aKabar"></p></div>
       </form>
       <div id="listAkun"></div>
+      <div id="bersihkan"></div>
+    </section>
+    <section id="r-situs" hidden>
+      <div class="kepala"><h1>Isi situs</h1></div>
+      <form class="kotak" id="formSitus" novalidate>
+        <div><label class="t" for="tWa">Nomor WhatsApp Grow Edu</label><input class="isian" id="tWa" type="tel" inputmode="tel" maxlength="24" autocomplete="off"></div>
+        <div class="dua"><label class="t" for="tAlamat">Alamat</label><input class="isian" id="tAlamat" maxlength="200" autocomplete="off"></div>
+        <fieldset class="penuh"><legend>Pengajar di halaman Tentang</legend><div id="tPengajar"></div><button class="btn line" type="button" id="tTambah">Tambah pengajar</button></fieldset>
+        <div class="penuh aksi-situs"><button class="btn dark" type="submit">Simpan isi situs</button><a href="/tentang" target="_blank" rel="noopener">Lihat halaman Tentang</a></div>
+        <p class="penuh info" role="status" id="tKabar"></p>
+      </form>
     </section>
     <section id="r-wali" hidden><div class="kepala"><h1 id="sapa"></h1></div><div id="listWali"></div><div class="kosong" id="kosongWali" hidden></div></section>
   </div>

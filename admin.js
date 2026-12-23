@@ -1,24 +1,69 @@
 // Ruang Super Admin: mengatur siapa yang boleh masuk dan sebagai apa.
-const TENTANG={ortu:'Hanya bisa membaca catatan perkembangan anaknya sendiri.',pengajar:'Bisa mengelola pendaftar, data siswa, dan catatan perkembangan.',superadmin:'Bisa melakukan semua hal, termasuk menambah dan mencabut akun Super Admin lain.'};
+const TENTANG={ortu:'Hanya bisa membaca catatan perkembangan anaknya sendiri.',pengajar:'Bisa mengelola pendaftar, data siswa, dan catatan perkembangan.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
 const URUT=['superadmin','pengajar','ortu'];
-export function akun({$,el,F,db,user,PERAN,hapus,kabarkan,gagal}){
+const SALAH={'auth/email-already-in-use':'Email ini sudah punya akun lama. Hapus dulu di Firebase (Authentication, Users), lalu coba lagi.','auth/weak-password':'Kata sandi terlalu lemah. Pakai minimal 8 karakter.','auth/password-does-not-meet-requirements':'Kata sandi belum memenuhi syarat di Firebase.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/operation-not-allowed':'Login Email/Password belum diaktifkan di Firebase.','auth/admin-restricted-operation':'Pembuatan akun sedang dimatikan di Firebase (Authentication, Settings, User actions).'};
+export function akun({A,initializeApp,config,$,el,F,db,user,PERAN,hapus,kabarkan,gagal}){
   let data=[];const jelas=()=>$('aTentang').textContent=TENTANG[$('aRole').value];$('aRole').onchange=jelas;jelas();
   const dok=e=>F.doc(db,'akses',e);
+  // Akun dibuat lewat koneksi kedua supaya Super Admin tidak ikut keluar.
+  // UID-nya dicatat, jadi hanya akun buatan Super Admin yang diakui tanpa verifikasi email.
+  let kedua;const buatAkun=async(email,sandi)=>{kedua||=A.getAuth(initializeApp(config,'buat-akun'));const c=await A.createUserWithEmailAndPassword(kedua,email,sandi);await A.signOut(kedua);return c.user.uid};
+  const cara=()=>{const s=$('aCara').value==='sandi';$('aSandiKotak').hidden=!s;$('aCaraInfo').textContent=s?'Beri tahu kata sandi ini langsung ke orangnya. Lupa kata sandi hanya berfungsi kalau kotak emailnya aktif.':'Pilih ini kalau emailnya Gmail atau akun Google.'};$('aCara').onchange=cara;cara();
   $('formAkun').onsubmit=async e=>{e.preventDefault();const nama=$('aNama').value.trim(),email=$('aEmail').value.trim().toLowerCase(),role=$('aRole').value,k=$('aKabar');
     if(!nama){k.textContent='Isi nama pemilik akun.';return $('aNama').focus()}
     if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(email)){k.textContent='Tulis alamat email dengan benar.';return $('aEmail').focus()}
     if(data.some(d=>d.email===email)){k.textContent='Email ini sudah terdaftar. Ubah perannya di daftar bawah.';return}
-    if(await kabarkan(k,()=>F.setDoc(dok(email),{nama,role,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'')){k.textContent=`${nama} sudah didaftarkan. Minta ia membuka ${location.host}/masuk dengan email itu.`;$('aNama').value=$('aEmail').value='';$('aRole').value='ortu';jelas();$('aNama').focus()}};
+    const pakaiSandi=$('aCara').value==='sandi',sandi=$('aSandi').value;let uid;
+    if(pakaiSandi&&sandi.length<8){k.textContent='Buat kata sandi awal minimal 8 karakter.';return $('aSandi').focus()}
+    const t=$('formAkun').querySelector('[type=submit]');if(t.disabled)return;t.disabled=true;k.textContent='Menyimpan';
+    try{if(pakaiSandi)uid=await buatAkun(email,sandi)}catch(x){console.error(x.code);k.textContent=SALAH[x.code]??'Akun belum dibuat. Periksa koneksi, lalu coba lagi.';t.disabled=false;return}
+    const ok=await kabarkan(k,()=>F.setDoc(dok(email),{nama,role,...(uid?{uid}:{}),ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');t.disabled=false;
+    if(ok){$('aSandi').value='';k.textContent=`${nama} sudah didaftarkan. Minta ia membuka ${location.host}/masuk ${pakaiSandi?'dengan email dan kata sandi awal tadi':'lalu pilih Lanjutkan dengan Google'}.`;$('aNama').value=$('aEmail').value='';$('aRole').value='ortu';jelas();$('aNama').focus()}};
+  const jumlahLain=el('p',{className:'kecil'}),kb=el('p',{className:'info'});kb.setAttribute('role','status');
   F.onSnapshot(F.collection(db,'akses'),s=>{
     data=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>URUT.indexOf(a.role)-URUT.indexOf(b.role)||(a.nama??'').localeCompare(b.nama??''));
     $('jumlahAkun').textContent=`${data.length} akun`;
     $('listAkun').replaceChildren(...data.map(d=>{
       const aku=d.email===user.email,kabar=el('p',{className:'info'});kabar.setAttribute('role','status');
-      const kiri=el('div',{},el('h2',{textContent:d.nama||d.email}),el('p',{className:'kecil',textContent:d.email}));
-      if(aku)return el('article',{className:'org akun'},kiri,el('p',{textContent:PERAN[d.role]}),el('p',{className:'kecil',textContent:'Akun Anda. Hanya Super Admin lain yang bisa mengubahnya.'}));
+      const kiri=el('div',{},el('h2',{textContent:d.nama||d.email}),el('p',{className:'kecil',textContent:`${d.email}, ${d.uid?'kata sandi':'Google'}`}));
+      const cap=()=>({ditambahOleh:user.email,ditambahPada:F.serverTimestamp()});
+      const nm=el('input',{className:'isian',value:d.nama??'',maxLength:80,hidden:true});nm.setAttribute('aria-label',`Nama ${d.email}`);
+      const bn=el('button',{className:'tipis biasa',type:'button',textContent:'Ubah nama'});
+      bn.onclick=()=>{if(nm.hidden){nm.hidden=false;bn.textContent='Simpan nama';return nm.focus()}const n=nm.value.trim();if(!n)return nm.focus();if(n===d.nama){nm.hidden=true;bn.textContent='Ubah nama';return}kabarkan(kabar,()=>F.updateDoc(dok(d.email),{nama:n,...cap()}),'Nama tersimpan')};
+      kiri.append(nm,bn);
+      if(aku)return el('article',{className:'org akun'},kiri,el('div',{},el('p',{textContent:PERAN[d.role]}),kabar),el('p',{className:'kecil',textContent:'Akun Anda. Peran dan aksesnya hanya bisa diubah Super Admin lain.'}));
       const st=el('select');st.setAttribute('aria-label',`Peran ${d.nama}`);URUT.forEach(r=>st.append(el('option',{value:r,textContent:PERAN[r],selected:r===d.role})));
       const ya=el('button',{className:'btn dark',type:'button',textContent:'Simpan peran',hidden:true});
       st.onchange=()=>{ya.hidden=st.value===d.role;kabar.textContent=ya.hidden?'':TENTANG[st.value]};
       ya.onclick=()=>kabarkan(kabar,()=>F.updateDoc(dok(d.email),{role:st.value,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'Peran tersimpan');
-      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,()=>F.deleteDoc(dok(d.email)),'')))}))},gagal);
+      // Untuk akun yang didaftarkan tanpa kata sandi
+      const ps=el('input',{className:'isian',maxLength:100,autocomplete:'off',placeholder:'Minimal 8 karakter',hidden:true});ps.setAttribute('aria-label',`Kata sandi awal ${d.nama}`);
+      const bs=el('button',{className:'tipis biasa',type:'button',textContent:'Buat kata sandi',hidden:!!d.uid});
+      bs.onclick=async()=>{if(ps.hidden){ps.hidden=false;bs.textContent='Simpan kata sandi';return ps.focus()}
+        if(ps.value.length<8){kabar.textContent='Buat kata sandi minimal 8 karakter.';return ps.focus()}
+        bs.disabled=true;let uid;try{uid=await buatAkun(d.email,ps.value)}catch(x){console.error(x.code);kabar.textContent=SALAH[x.code]??'Belum berhasil. Periksa koneksi, lalu coba lagi.';bs.disabled=false;return}
+        await kabarkan(kabar,()=>F.updateDoc(dok(d.email),{uid,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');bs.disabled=false};
+      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,()=>F.deleteDoc(dok(d.email)),'')))}));
+    const lain=data.filter(d=>d.email!==user.email);$('bersihkan').hidden=!lain.length;jumlahLain.textContent=`Kosongkan ${lain.length} akun lain sekaligus. Akun Anda tetap ada. Data siswa dan pendaftar tidak ikut terhapus.`},gagal);
+  $('bersihkan').append(jumlahLain,hapus('Kosongkan semua akun lain','Ya, kosongkan',()=>kabarkan(kb,async()=>{const s=data.filter(d=>d.email!==user.email);for(let i=0;i<s.length;i+=15){const b=F.writeBatch(db);s.slice(i,i+15).forEach(d=>b.delete(dok(d.email)));await b.commit()}},'')),kb);
+}
+
+/* Isi situs yang bisa diubah tanpa menyentuh kode */
+const AWAL={wa:'6288741093704',alamat:'',pengajar:[{nama:'Vanisha Amelia Riani',gelar:'S.Psi., M.Pd.',ket:'Sarjana Psikologi, Magister Pendidikan',tokoh:'vanisha'},{nama:'Rosalina Nur Rizqi',gelar:'S.Pd.',ket:'Sarjana Pendidikan',tokoh:'rosalina'}]};
+const TOKOH=[['vanisha','Berjilbab, kacamata'],['rosalina','Berjilbab, tanpa kacamata'],['inisial','Inisial nama']];
+export function situs({$,el,F,db,user,hapus,kabarkan,gagal}){
+  let kotor=false;const ref=F.doc(db,'setelan','situs');
+  const baris=t=>{const bidang=(k,label,n)=>{n.dataset.k=k;return el('label',{},el('span',{className:'t',textContent:label}),n)},teks=(k,label,m)=>bidang(k,label,el('input',{className:'isian',value:t[k]??'',maxLength:m,autocomplete:'off'}));
+    const p=el('select',{className:'isian'},...TOKOH.map(([v,n])=>el('option',{value:v,textContent:n})));p.value=TOKOH.some(x=>x[0]===t.tokoh)?t.tokoh:'inisial';
+    const n=el('div',{className:'guru'},teks('nama','Nama',80),teks('gelar','Gelar',40),teks('ket','Keterangan',120),bidang('tokoh','Gambar',p));
+    n.append(hapus('Hapus dari situs','Ya, hapus',()=>{n.remove();kotor=true;$('tKabar').textContent='Ada perubahan yang belum disimpan'}));return n};
+  const isi=d=>{$('tWa').value='+'+(d.wa??AWAL.wa);$('tAlamat').value=d.alamat??'';$('tPengajar').replaceChildren(...(d.pengajar?.length?d.pengajar:AWAL.pengajar).map(baris))};
+  isi(AWAL);F.getDoc(ref).then(s=>{if(s.exists()&&!kotor)isi(s.data())}).catch(e=>{console.error(e);$('tKabar').textContent='Isi situs belum bisa dimuat. Pasang aturan Firestore terbaru.'});
+  $('formSitus').addEventListener('input',()=>{kotor=true;$('tKabar').textContent='Ada perubahan yang belum disimpan'});
+  $('tTambah').onclick=()=>{const n=baris({tokoh:'inisial'});$('tPengajar').append(n);n.querySelector('input').focus()};
+  $('formSitus').onsubmit=async e=>{e.preventDefault();const k=$('tKabar');let wa=$('tWa').value.replace(/[^0-9]/g,'');if(wa.startsWith('0'))wa='62'+wa.slice(1);else if(wa.startsWith('8')&&!$('tWa').value.trim().startsWith('+'))wa='62'+wa;
+    if(!/^[1-9][0-9]{8,14}$/.test(wa)){k.textContent='Tulis nomor WhatsApp dengan benar.';return $('tWa').focus()}
+    const pengajar=[...$('tPengajar').children].map(n=>Object.fromEntries([...n.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value.trim()]))).filter(t=>t.nama);
+    if(!pengajar.length){k.textContent='Isi minimal satu pengajar.';return}
+    if(await kabarkan(k,()=>F.setDoc(ref,{wa,alamat:$('tAlamat').value.trim(),pengajar,diubahOleh:user.email,diubahPada:F.serverTimestamp()}),'Tersimpan. Perubahan langsung tampil di situs.')){kotor=false;$('tWa').value='+'+wa}};
 }

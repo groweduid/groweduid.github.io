@@ -14,9 +14,9 @@ Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses
 - `firebase.js`: penghubung ke project Firebase `growedu-id`
 - `logo.png`, `favicon.png`: logo dan ikon tab
 
-## Mengubah nomor WhatsApp atau alamat
+## Mengubah nomor WhatsApp, alamat, atau pengajar
 
-Buka `situs.js`, ubah `WA` dan `ALAMAT` di bagian paling atas. Berlaku untuk semua halaman.
+Masuk sebagai Super Admin, buka menu Situs, ubah, lalu simpan. Data bawaan di `situs.js` hanya dipakai kalau menu itu belum pernah disimpan.
 
 ## Memperbarui situs
 

@@ -175,3 +175,7 @@ footer a{display:block;padding-block:6px}footer .word{width:fit-content;backgrou
 @media(max-width:820px){.top{column-gap:10px}.aksi-atas{gap:8px}.aksi-atas .btn{padding-inline:15px}.kotak,.rinci,.org.akun{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.hero .doo{display:none!important}}
 #r-wali .kepala{margin-bottom:24px}
+.tipis.biasa{color:var(--teal)}.akun .isian{margin-top:8px}
+.susun{display:grid;gap:8px}.dua{grid-column:span 2}#bersihkan{border-top:1px solid #b9cbb4;padding-top:20px}.kiri .isian{margin-top:8px}
+.guru{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px 0;border-top:1px solid #c6d9a5}.guru:first-child{border:0;padding-top:0}.guru .t{display:block;font-weight:600;margin-bottom:6px}.guru>div{grid-column:1/-1}.aksi-situs{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+@media(max-width:820px){.guru{grid-template-columns:minmax(0,1fr)}.dua{grid-column:auto}}

@@ -1,5 +1,16 @@
 # Riwayat perubahan
 
+## v12
+- Super Admin bisa mengubah isi situs: nomor WhatsApp, alamat, dan daftar pengajar
+- Super Admin bisa mengubah nama akun dan mengosongkan semua akun lain sekaligus
+- Data siswa bisa diubah
+- Perlu aturan-firestore-v5
+
+## v11
+- Verifikasi email dihapus
+- Super Admin membuat kata sandi awal langsung dari menu Akun
+- Perlu aturan-firestore-v4
+
 ## v10
 - Tombol Masuk di samping tombol Daftar, satu halaman `/masuk` untuk semua peran
 - Tiga peran: Super Admin, Pengajar, Orang tua/Wali

@@ -1,8 +1,7 @@
 {
-/* ===== ISI DATA GROW EDU DI SINI ===== */
-const WA='6288741093704';        // nomor WhatsApp, format 62812xxxxxxx (tanpa + dan spasi)
-const ALAMAT='';    // alamat lengkap
-/* ===================================== */
+/* Data bawaan. Isi yang disimpan Super Admin di menu Situs akan menggantikannya. */
+let WA='6288741093704';
+let ALAMAT='';
 const $=i=>document.getElementById(i);
 const isi=(id,html)=>{const e=$(id);if(e)e.innerHTML=html()};
 const stages=[
@@ -34,15 +33,26 @@ document.querySelectorAll('[data-fig]').forEach(e=>{const k=e.dataset.fig;e.setA
 const deco=['<path d="M20 0A22 22 0 0 0 40 34A22 22 0 0 0 66 62A22 22 0 0 0 92 86A22 22 0 0 0 120 104V0Z" fill="#17686b"/>','<g stroke="#ff8468" stroke-width="15" stroke-linecap="round"><path d="M84 36V-20M84 36L132 10M84 36L128 70M84 36L88 92M84 36L48 78M84 36L26 46M84 36L44 4"/></g>','<g fill="none" stroke="#ffb638" stroke-width="13"><circle cx="100" cy="8" r="24"/><circle cx="100" cy="8" r="50"/><circle cx="100" cy="8" r="76"/></g>'];
 isi('cards',()=>[['Pendampingan<br>PR','Mengerjakan tugas sendiri, dengan guru di sampingnya.'],['Belajar<br>Kelompok','Berdiskusi dan berlatih bersama teman.'],['Persiapan<br>Ujian','Mengulang materi dan berlatih soal secara terarah.']].map((c,i)=>`<a class="prog" href="/program" data-prog="${i}"><svg viewBox="0 0 120 120" aria-hidden="true">${deco[i]}</svg><h3>${c[0]}</h3><p>${c[1]}</p><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M8 5H19V16"/></svg></span></a>`).join(''));
 // Pengajar: nama, gelar, kepanjangan gelar, karakter, latar, warna teks, warna bunga
-const tutors=[['Vanisha Amelia Riani','S.Psi., M.Pd.','Sarjana Psikologi, Magister Pendidikan','vanisha','#0b4b50','#fff','#c3e645'],['Rosalina Nur Rizqi','S.Pd.','Sarjana Pendidikan','rosalina','#ffb638','#332000','#fff1b8']];
-isi('tutors',()=>tutors.map(t=>`<article style="background:${t[4]};color:${t[5]}"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#flower" width="240" height="240" fill="${t[6]}"/><g clip-path="url(#cut)"><use href="#${t[3]}" x="42" y="-30" width="156" height="238"/></g></svg><div><h3>${t[0]}, ${t[1]}</h3><p>${t[2]}</p></div></article>`).join(''));
+let tutors=[{nama:'Vanisha Amelia Riani',gelar:'S.Psi., M.Pd.',ket:'Sarjana Psikologi, Magister Pendidikan',tokoh:'vanisha'},{nama:'Rosalina Nur Rizqi',gelar:'S.Pd.',ket:'Sarjana Pendidikan',tokoh:'rosalina'}];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WARNA=[['#0b4b50','#fff','#c3e645'],['#ffb638','#332000','#fff1b8']];
+const gambarPengajar=()=>isi('tutors',()=>tutors.map((t,i)=>{const w=WARNA[i%2],inisial=t.nama.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const orang=['vanisha','rosalina'].includes(t.tokoh)?`<g clip-path="url(#cut)"><use href="#${t.tokoh}" x="42" y="-30" width="156" height="238"/></g>`:`<text x="120" y="146" text-anchor="middle" font-size="76" fill="#02302d" style="font-family:var(--display)">${esc(inisial)}</text>`;
+  return `<article style="background:${w[0]};color:${w[1]}"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#flower" width="240" height="240" fill="${w[2]}"/>${orang}</svg><div><h3>${esc(t.nama)}${t.gelar?', '+esc(t.gelar):''}</h3><p>${esc(t.ket)}</p></div></article>`}).join(''));
+gambarPengajar();
 isi('vals',()=>vals.map(v=>`<div><h3>${v[0]}</h3><p>${v[1]}</p></div>`).join(''));
 isi('pilih',()=>`<div role="tablist" aria-label="Keadaan anak" aria-orientation="vertical">${progs.map((p,i)=>`<button role="tab" id="tab${i}" aria-controls="isi${i}">${p[4]}<b>${p[0]}</b></button>`).join('')}</div>
 <div class="panels">${progs.map((p,i)=>`<div class="panel" role="tabpanel" id="isi${i}" aria-labelledby="tab${i}"><div><h3>${p[0]}</h3><p>${p[1]}</p></div><dl><div><dt>Yang dilakukan di kelas</dt><dd>${p[2]}</dd></div><div><dt>Yang dituju</dt><dd>${p[3]}</dd></div></dl><button class="btn dark" data-ask="${p[0]}">Tanya program ini</button></div>`).join('')}</div>`);
 
-$('kontak').textContent='';
-if(WA){const a=document.createElement('a');a.href='https://wa.me/'+WA;a.textContent='WhatsApp: +62 887-4109-3704';$('kontak').append(a)}else $('kontak').append('WhatsApp: belum diisi',document.createElement('br'));
-if(ALAMAT)$('kontak').append('Alamat: '+ALAMAT);
+const gambarKontak=()=>{const k=$('kontak');if(!k)return;k.replaceChildren();
+  if(WA){const a=document.createElement('a');a.href='https://wa.me/'+WA;a.textContent='WhatsApp: +'+(WA.startsWith('62')?`62 ${WA.slice(2,5)}-${WA.slice(5,9)}-${WA.slice(9)}`:WA);k.append(a)}
+  if(ALAMAT)k.append('Alamat: '+ALAMAT)};
+gambarKontak();
+/* Isi terbaru dari menu Situs. Salinan terakhir dipakai dulu supaya tampilan tidak berkedip. */
+const pakai=d=>{if(/^[1-9][0-9]{8,14}$/.test(d?.wa))WA=d.wa;if(typeof d?.alamat==='string')ALAMAT=d.alamat;if(Array.isArray(d?.pengajar)&&d.pengajar.length)tutors=d.pengajar.map(t=>({...t,nama:String(t.nama??'')}));gambarKontak();gambarPengajar()};
+const buka=v=>v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields??{}).map(([k,x])=>[k,buka(x)])):v.arrayValue?(v.arrayValue.values??[]).map(buka):Object.values(v)[0];
+try{const c=localStorage.getItem('situs');if(c)pakai(JSON.parse(c))}catch{}
+fetch('https://firestore.googleapis.com/v1/projects/growedu-id/databases/(default)/documents/setelan/situs').then(r=>r.ok?r.json():null).then(j=>{if(!j?.fields)return;const d=buka({mapValue:{fields:j.fields}});pakai(d);try{localStorage.setItem('situs',JSON.stringify(d))}catch{}}).catch(()=>{});
 // Tautan lama dengan tanda # diarahkan ke alamat baru
 const lama={'#beranda':'/','#tentang':'/tentang','#program':'/program','#metode':'/metode'};
 const rapikan=()=>{const h=location.hash;if(lama[h])location.replace(lama[h]);else if(h)history.replaceState(null,'',location.pathname)};
