@@ -145,7 +145,6 @@ footer a{display:block;padding-block:6px}footer .word{width:fit-content;backgrou
 @media(max-width:820px){.top .btn{padding-inline:18px}}
 /* Ruang pengajar */
 .ruang{min-height:70vh}.masuk{max-width:460px;margin:clamp(20px,6vh,72px) auto;text-align:center}.masuk h1{font-size:clamp(34px,5vw,48px)}.masuk p{margin:16px auto 28px}
-.masuk .btn svg{width:20px;height:20px;margin-right:12px;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box}
 .kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}.kepala h1{font-size:clamp(34px,4.4vw,52px)}
 .alat{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;margin:28px 0 18px;align-items:center}
 .saring{display:flex;gap:6px;overflow-x:auto;padding:4px}.saring button{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:99px;background:var(--lime-soft);color:var(--text);font:600 15px var(--body);cursor:pointer;font-variant-numeric:tabular-nums}
@@ -159,3 +158,6 @@ footer a{display:block;padding-block:6px}footer .word{width:fit-content;backgrou
 .kosong{padding:56px 0;text-align:center}.kosong p{margin:10px auto}.info{min-height:1.6em;font-size:15px}
 @media(max-width:820px){.alat,.org,.org .catat{grid-template-columns:minmax(0,1fr)}.org .btn{justify-self:start}}
 @media(max-width:820px){#akun{display:none}}
+.masuk form{text-align:left;display:grid;gap:18px}.masuk label.t{display:block;font-weight:600;margin-bottom:8px}.masuk form p{margin:0}.masuk form .btn{width:100%}.masuk .btn:disabled{opacity:.7;cursor:progress}
+.sandi{position:relative}.sandi .isian{padding-right:84px}.sandi button,.lupa{background:none;border:0;min-height:44px;padding:8px 14px;color:var(--teal);font:600 16px var(--body);cursor:pointer}.sandi button{position:absolute;right:4px;top:3px}.lupa{justify-self:center;text-decoration:underline;text-underline-offset:4px}
+.kode{display:block;background:var(--lime-soft);border-radius:16px;padding:14px 18px;margin-bottom:24px;font-weight:600;overflow-wrap:anywhere;user-select:all}.masuk b{overflow-wrap:anywhere}

@@ -1,7 +1,7 @@
 import {SDK,config} from '/firebase.js';
 const $=i=>document.getElementById(i);
 const STATUS=['Baru','Dihubungi','Diproses','Diterima','Ditolak'];
-const tampil=id=>['tunggu','pintu','dasbor'].forEach(x=>$(x).hidden=x!==id);
+const tampil=id=>['tunggu','pintu','tolak','dasbor'].forEach(x=>$(x).hidden=x!==id);
 const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak);return n};
 const tgl=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
@@ -12,21 +12,42 @@ auth.languageCode='id';
 let henti,pilih='Semua',data=[],kartu=new Map();
 
 /* ---- Masuk dan keluar ---- */
-$('google').onclick=async()=>{$('galat').textContent='';const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  try{await A.signInWithPopup(auth,p)}catch(e){
-    $('galat').textContent={'auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'Jendela masuk diblokir browser. Izinkan pop-up untuk situs ini, lalu coba lagi.','auth/unauthorized-domain':'Domain situs ini belum diizinkan di Firebase (Authentication, Settings, Authorized domains).','auth/operation-not-allowed':'Login Google belum diaktifkan di Firebase.','auth/configuration-not-found':'Authentication belum diaktifkan di Firebase.'}[e.code]??'Belum berhasil masuk. Periksa koneksi lalu coba lagi.'}};
+// Akun dibuat admin di Firebase Authentication. Yang boleh melihat data hanya
+// akun yang UID-nya tercatat di koleksi "pengajar" (dijaga aturan Firestore).
+const PESAN={'auth/invalid-credential':'Email atau kata sandi salah.','auth/wrong-password':'Email atau kata sandi salah.','auth/user-not-found':'Email atau kata sandi salah.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/user-disabled':'Akun ini dinonaktifkan. Hubungi admin Grow Edu.','auth/too-many-requests':'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.','auth/operation-not-allowed':'Login email belum diaktifkan di Firebase.','auth/configuration-not-found':'Authentication belum diaktifkan di Firebase.'};
+const pesan=e=>PESAN[e.code]??'Belum berhasil. Periksa koneksi internet, lalu coba lagi.';
+const sah=()=>$('email').value.trim()&&$('email').checkValidity();
+$('masuk').onsubmit=async e=>{e.preventDefault();$('galat').textContent=$('kabar').textContent='';
+  if(!sah()){$('galat').textContent='Tulis alamat email dengan benar.';return $('email').focus()}
+  if(!$('sandi').value){$('galat').textContent='Isi kata sandi.';return $('sandi').focus()}
+  $('tombol').disabled=true;$('tombol').textContent='Memeriksa';
+  try{await A.signInWithEmailAndPassword(auth,$('email').value.trim(),$('sandi').value);$('sandi').value=''}
+  catch(x){console.error(x.code);$('galat').textContent=pesan(x);$('sandi').select()}
+  $('tombol').disabled=false;$('tombol').textContent='Masuk'};
+$('lihat').onclick=()=>{const buka=$('sandi').type==='password';$('sandi').type=buka?'text':'password';$('lihat').textContent=buka?'Tutup':'Lihat';$('lihat').setAttribute('aria-pressed',buka)};
+$('lupa').onclick=async()=>{$('galat').textContent=$('kabar').textContent='';
+  if(!sah()){$('galat').textContent='Isi email Anda dulu, lalu tekan Lupa kata sandi.';return $('email').focus()}
+  $('lupa').disabled=true;
+  try{await A.sendPasswordResetEmail(auth,$('email').value.trim());$('kabar').textContent='Kalau email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek juga folder spam.'}
+  catch(x){if(x.code==='auth/user-not-found')$('kabar').textContent='Kalau email itu terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek juga folder spam.';else $('galat').textContent=pesan(x)}
+  $('lupa').disabled=false};
 $('keluar').onclick=()=>A.signOut(auth);
-A.onAuthStateChanged(auth,u=>{
+$('ulang').onclick=()=>buka(auth.currentUser);
+const gagalMuat=e=>{console.error(e);tampil('pintu');$('galat').textContent=e.code==='permission-denied'?'Aturan Firestore belum mengizinkan akun ini. Periksa tab Rules di Firebase.':'Data belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.'};
+const buka=async u=>{
   henti?.();henti=null;data=[];kartu.clear();$('daftar').replaceChildren();
   $('akun').textContent=u?.email??'';$('keluar').hidden=!u;
-  if(!u){$('pesan').textContent='Masuk dengan akun Google yang sudah didaftarkan Grow Edu.';$('google').lastChild.data='Masuk dengan Google';return tampil('pintu')}
+  if(!u)return tampil('pintu');
   tampil('tunggu');
+  let profil;try{profil=await F.getDoc(F.doc(db,'pengajar',u.uid))}catch(e){return gagalMuat(e)}
+  if(auth.currentUser?.uid!==u.uid)return;
+  if(!profil?.exists()){$('siapa').textContent=u.email;$('uid').textContent=u.uid;return tampil('tolak')}
+  $('akun').textContent=profil.data().nama||u.email;
   henti=F.onSnapshot(F.query(F.collection(db,'pendaftar'),F.orderBy('dibuat','desc'),F.limit(500)),s=>{
     data=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));tampil('dasbor');gambar()},
-  e=>{console.error(e);tampil('pintu');
-    if(e.code==='permission-denied'){$('pesan').textContent=`Akun ${u.email} belum terdaftar sebagai pengajar. Minta admin menambahkannya, atau pakai akun lain.`;$('google').lastChild.data='Pakai akun lain'}
-    else $('galat').textContent='Data belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.'});
-});
+  gagalMuat);
+};
+A.onAuthStateChanged(auth,buka);
 
 /* ---- Daftar pendaftar ---- */
 const simpan=(id,isi)=>F.updateDoc(F.doc(db,'pendaftar',id),{...isi,diubahOleh:auth.currentUser.email,diubahPada:F.serverTimestamp()});
@@ -62,4 +83,4 @@ const gambar=()=>{
   $('kosong').hidden=lihat.length>0;
   $('kosong').replaceChildren(el('h2',{textContent:data.length?'Tidak ada yang cocok':'Belum ada pendaftar'}),el('p',{textContent:data.length?'Ubah kata pencarian atau pilih status lain.':'Pendaftaran dari situs akan muncul di sini secara otomatis.'}))};
 $('cari').oninput=gambar;
-}catch(e){console.error(e);tampil('pintu');$('google').hidden=true;$('pesan').textContent='Halaman ini belum bisa dimuat. Periksa koneksi internet, lalu muat ulang.'}
+}catch(e){console.error(e);tampil('pintu');$('masuk').hidden=true;$('pintu').querySelector('p').textContent='Halaman ini belum bisa dimuat. Periksa koneksi internet, lalu muat ulang.'}

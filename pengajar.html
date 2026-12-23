@@ -29,8 +29,16 @@
 
 <main class="band ruang">
   <div class="masuk" id="tunggu"><p role="status">Memeriksa akun</p></div>
-  <div class="masuk" id="pintu" hidden><h1>Ruang pengajar</h1><p id="pesan">Masuk dengan akun Google yang sudah didaftarkan Grow Edu.</p>
-    <button class="btn dark" id="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.500h12c-.2 1.900-1.500 4.800-4.400 6.700l6.800 5.300C42.500 36.300 45 31 45 24.500z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-1.900 14.500-5.300l-6.900-5.300c-1.800 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.800-12.500-9.100l-7.100 5.500C8 41.100 15.400 46 24 46z"/><path fill="#FBBC05" d="M11.500 28.500c-.5-1.400-.7-2.900-.7-4.500s.3-3.100.7-4.500L4.400 14C2.900 17 2 20.400 2 24s.9 7 2.400 10l7.100-5.500z"/><path fill="#EA4335" d="M24 10.400c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.100 29.900 2 24 2 15.400 2 8 6.900 4.400 14l7.100 5.500c1.800-5.300 6.700-9.100 12.500-9.100z"/></svg>Masuk dengan Google</button><p class="err" role="alert" id="galat"></p></div>
+  <div class="masuk" id="pintu" hidden><h1>Ruang pengajar</h1><p>Masuk dengan akun yang dibuatkan Grow Edu.</p>
+    <form id="masuk" novalidate>
+      <div><label class="t" for="email">Email</label><input class="isian" id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div><label class="t" for="sandi">Kata sandi</label><div class="sandi"><input class="isian" id="sandi" name="sandi" type="password" autocomplete="current-password" required><button type="button" id="lihat" aria-pressed="false" aria-controls="sandi">Lihat</button></div></div>
+      <p class="err" role="alert" id="galat"></p>
+      <button class="btn dark" id="tombol" type="submit">Masuk</button>
+      <button class="lupa" id="lupa" type="button">Lupa kata sandi?</button>
+      <p class="info" role="status" id="kabar"></p>
+    </form></div>
+  <div class="masuk" id="tolak" hidden><h1>Akun belum diberi akses</h1><p>Akun <b id="siapa"></b> sudah bisa masuk, tetapi belum tercatat sebagai pengajar. Kirim kode ini ke admin Grow Edu.</p><output class="kode" id="uid"></output><button class="btn dark" id="ulang" type="button">Periksa lagi</button></div>
   <div id="dasbor" hidden>
     <div class="kepala"><h1>Pendaftar</h1><p id="jumlah" role="status"></p></div>
     <div class="alat"><input class="isian" id="cari" type="search" placeholder="Cari nama atau nomor" aria-label="Cari nama atau nomor"><div class="saring" id="saring" role="group" aria-label="Saring status"></div></div>

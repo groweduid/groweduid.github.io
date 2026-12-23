@@ -20,4 +20,9 @@ Unggah file dengan nama yang sama ke halaman utama repo (bukan di dalam folder),
 
 ## Mengatur siapa yang boleh masuk
 
-Daftar email pengajar ada di Firebase, menu Firestore Database, tab Rules. Jangan simpan email pengajar di repo ini karena repo bersifat publik.
+Semua diatur di Firebase console, bukan di kode:
+
+1. Authentication, tab Users: buat akun pengajar (email dan kata sandi), lalu salin User UID.
+2. Firestore Database, koleksi `pengajar`: buat dokumen dengan Document ID berisi UID itu dan field `nama` (string).
+
+Untuk mencabut akses, hapus dokumennya di koleksi `pengajar`.
