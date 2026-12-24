@@ -110,7 +110,7 @@ if(reg){
     if(R('situsweb').value)return;
     const b=$('kirim');b.disabled=true;b.textContent='Mengirim';$('stat').textContent='';
     try{
-      const {SDK,config,SKRIP:bawaan}=await import('/firebase.js?v=15');
+      const {SDK,config,SKRIP:bawaan}=await import('/firebase.js?v=18');
       const [{initializeApp},F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore-lite.js')]);
       reg.db||=F.getFirestore(initializeApp(config));
       const kirim=F.addDoc(F.collection(reg.db,'pendaftar'),{ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim(),setuju:true,status:'Baru',dibuat:F.serverTimestamp()});

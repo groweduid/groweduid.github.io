@@ -11,6 +11,9 @@ Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses
 - `alat.js`: alat bersama (formulir, daftar, cetak, unggah file)
 - `kelas.js`: ruang pengajar (siswa, PR, materi, bank soal)
 - `siswa.js`: panel data tiap siswa, dipakai pengajar dan orang tua
+- `psikologi.js`: pemantauan psikologis dan rangkumannya
+- `laporan.js`: template laporan PDF (warna, susunan, tulisan)
+- `laporan-aset.js`, `jspdf.js`: huruf, gambar, dan alat pembuat PDF, tidak perlu diubah
 - `wali.js`: ruang orang tua/wali
 - `pengajar.js`: daftar pendaftar
 - `pengajar.html`: mengalihkan alamat lama ke `/masuk`

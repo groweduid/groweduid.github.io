@@ -1,5 +1,5 @@
 // Ruang Super Admin: mengatur siapa yang boleh masuk dan sebagai apa.
-import {buatSiswa} from '/alat.js?v=15';
+import {buatSiswa} from '/alat.js?v=18';
 const TENTANG={ortu:'Hanya bisa melihat jadwal, PR, hasil latihan, dan laporan anak yang dipilih di sini.',pengajar:'Bisa mengelola siswa, PR, materi, bank soal, laporan, dan pendaftar.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
 const URUT=['superadmin','pengajar','ortu'];
 const SALAH={'auth/email-already-in-use':'Email ini sudah punya akun lama. Hapus dulu di Firebase (Authentication, Users), lalu coba lagi.','auth/weak-password':'Kata sandi terlalu lemah. Pakai minimal 8 karakter.','auth/password-does-not-meet-requirements':'Kata sandi belum memenuhi syarat di Firebase.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/operation-not-allowed':'Login Email/Password belum diaktifkan di Firebase.','auth/admin-restricted-operation':'Pembuatan akun sedang dimatikan di Firebase (Authentication, Settings, User actions).'};
@@ -51,7 +51,11 @@ export function akun(ctx){
         if(ps.value.length<8){kabar.textContent='Buat kata sandi minimal 8 karakter.';return ps.focus()}
         bs.disabled=true;let uid;try{uid=await buatAkun(d.email,ps.value)}catch(x){console.error(x.code);kabar.textContent=SALAH[x.code]??'Belum berhasil. Periksa koneksi, lalu coba lagi.';bs.disabled=false;return}
         await kabarkan(kabar,()=>F.updateDoc(dok(d.email),{uid,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');bs.disabled=false};
-      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,async()=>{await lepas(d.email);await F.deleteDoc(dok(d.email))},'')))}));
+      // Hanya pengajar yang ditunjuk bisa membuka pemantauan psikologis
+      const psi=d.psikologis===true,bp=el('button',{className:'tipis biasa',type:'button',textContent:psi?'Cabut akses psikologis':'Jadikan pemantau psikologis',hidden:d.role!=='pengajar'});
+      bp.onclick=()=>kabarkan(kabar,()=>F.updateDoc(dok(d.email),{psikologis:!psi,...cap()}),'');
+      if(psi&&d.role==='pengajar')kiri.append(el('p',{className:'kecil',textContent:'Pemantau psikologis'}));
+      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs,bp),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,async()=>{await lepas(d.email);await F.deleteDoc(dok(d.email))},'')))}));
     const lain=data.filter(d=>d.email!==user.email);$('bersihkan').hidden=!lain.length;jumlahLain.textContent=`Kosongkan ${lain.length} akun lain sekaligus. Akun Anda tetap ada. Data siswa dan pendaftar tidak ikut terhapus.`},gagal);
   $('bersihkan').append(jumlahLain,hapus('Kosongkan semua akun lain','Ya, kosongkan',()=>kabarkan(kb,async()=>{const s=data.filter(d=>d.email!==user.email);for(const d of s)if(d.role==='ortu')await lepas(d.email);for(let i=0;i<s.length;i+=15){const b=F.writeBatch(db);s.slice(i,i+15).forEach(d=>b.delete(dok(d.email)));await b.commit()}},'')),kb);
 }

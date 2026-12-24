@@ -1,5 +1,23 @@
 # Riwayat perubahan
 
+## v18
+- Pengajar yang ditunjuk Super Admin bisa mencatat pemantauan psikologis siswa
+- Pemantauan dimulai setelah persetujuan orang tua dicatat
+- Laporan semester dan PDF memuat rangkuman sisi psikologis yang sudah diterbitkan
+- Catatan mentah tidak bisa dibuka orang tua atau pengajar lain
+- File baru: psikologi.js. Perlu aturan-firestore-v7
+
+## v17
+- Laporan ditutup dengan kutipan tokoh pendidikan, dipilih otomatis menurut nomor siswa dan semester
+- 20 kutipan bersumber jelas, bisa diubah di bagian atas laporan.js
+- Aturan Firestore tetap v6, Apps Script tetap v3
+
+## v16
+- Orang tua bisa mengunduh laporan semester sebagai file PDF bertema Grow Edu
+- Pengajar bisa mengunduh PDF yang sama untuk diperiksa sebelum diterbitkan
+- File baru: laporan.js, laporan-aset.js, jspdf.js
+- Aturan Firestore tetap v6. Skrip email memakai apps-script-v3
+
 ## v15
 - Menambah akun orang tua bisa sekaligus menambah anaknya, nomor siswa dibuat otomatis
 - Pendaftar baru dari situs dikirim ke email Grow Edu

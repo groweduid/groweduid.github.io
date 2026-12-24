@@ -1,5 +1,5 @@
 // Alat bersama untuk ruang pengajar dan orang tua.
-import {SKRIP} from '/firebase.js?v=15';
+import {SKRIP} from '/firebase.js?v=18';
 export const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak.filter(x=>x!=null));return n};
 export const JENJANG=['SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 export const tanggalLokal=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;

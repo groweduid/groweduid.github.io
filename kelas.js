@@ -1,6 +1,6 @@
 // Ruang kelas pengajar: daftar siswa, PR semua siswa, materi, dan bank soal.
-import {el,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,buatSiswa} from '/alat.js?v=15';
-import {panel,barisTugas} from '/siswa.js?v=15';
+import {el,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,buatSiswa} from '/alat.js?v=18';
+import {panel,barisTugas} from '/siswa.js?v=18';
 const abjad=k=>(a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'id');
 const kepala=(t,...x)=>el('div',{className:'kepala'},el('h1',{textContent:t}),...x);
 const lipat=(b,f,buka,tutup)=>{f.hidden=true;b.setAttribute('aria-expanded',false);b.onclick=()=>{f.hidden=!f.hidden;b.textContent=f.hidden?buka:tutup;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.querySelector('input,select,textarea')?.focus()}};
