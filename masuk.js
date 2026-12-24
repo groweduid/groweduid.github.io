@@ -60,14 +60,17 @@ async function buka(u){
   terbuka=u.uid;
   const user={email,role,nama:d.data().nama||u.displayName||email};
   $('akun').textContent=`${user.nama}, ${PERAN[role]}`;
-  const ctx={A,initializeApp,config,$,el,F,db,user,tgl,PERAN,hapus,kabarkan,gagal};
+  const ctx={A,initializeApp,config,$,el,F,db,user,tgl,PERAN,hapus,kabarkan,gagal,token:()=>auth.currentUser.getIdToken(),wa:'6288741093704'};
   try{
-    const ruang=role==='ortu'?[]:[['pendaftar','Pendaftar'],['siswa','Siswa'],...(role==='superadmin'?[['akun','Akun'],['situs','Situs']]:[])];
+    try{const s=await F.getDoc(F.doc(db,'setelan','situs'));if(s.exists()&&s.data().wa)ctx.wa=s.data().wa}catch(e){console.error(e)}
+    const staf=[['siswa','Siswa'],['pr','PR'],['materi','Materi'],['soal','Bank soal'],['pendaftar','Pendaftar']];
+    const ruang=role==='ortu'?[]:[...staf,...(role==='superadmin'?[['akun','Akun'],['situs','Situs']]:[])];
     const pilih=r=>{ruang.forEach(([k])=>$('r-'+k).hidden=k!==r);[...$('menu').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r))};
     $('menu').hidden=!ruang.length;
     $('menu').replaceChildren(...ruang.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>pilih(k)});b.dataset.r=k;return b}));
-    if(role==='ortu'){(await import('/wali.js')).wali(ctx);$('r-wali').hidden=false}
-    else{const m=await import('/pengajar.js');m.pendaftar(ctx);m.siswa(ctx);if(role==='superadmin'){const a=await import('/admin.js');a.akun(ctx);a.situs(ctx)}pilih('pendaftar')}
+    if(role==='ortu'){(await import('/wali.js')).wali(ctx,$('r-wali'));$('r-wali').hidden=false}
+    else{const kelas=await import('/kelas.js');['siswa','pr','materi','soal'].forEach(k=>kelas[k](ctx,$('r-'+k)));(await import('/pengajar.js')).pendaftar(ctx);
+      if(role==='superadmin'){const a=await import('/admin.js');a.akun(ctx);a.situs(ctx)}pilih('siswa')}
     tampil('ruang');
   }catch(e){terbuka='';gagal(e)}
 }

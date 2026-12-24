@@ -1,5 +1,14 @@
 # Riwayat perubahan
 
+## v13
+- Nomor siswa otomatis untuk setiap anak
+- Orang tua hanya terhubung kalau nomor siswa dan nama anak cocok
+- Pengajar: catatan pertemuan, PR, materi, bank soal, hasil latihan, jadwal, dan laporan semester
+- Orang tua: jadwal dan tanda belajar di rumah, PR, hasil latihan, laporan, dan tombol WhatsApp
+- File materi dan soal tersimpan di Google Drive lewat Apps Script
+- Halaman login tidak berubah
+- Perlu aturan-firestore-v6
+
 ## v12
 - Super Admin bisa mengubah isi situs: nomor WhatsApp, alamat, dan daftar pengajar
 - Super Admin bisa mengubah nama akun dan mengosongkan semua akun lain sekaligus

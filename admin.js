@@ -1,9 +1,11 @@
 // Ruang Super Admin: mengatur siapa yang boleh masuk dan sebagai apa.
-const TENTANG={ortu:'Hanya bisa membaca catatan perkembangan anaknya sendiri.',pengajar:'Bisa mengelola pendaftar, data siswa, dan catatan perkembangan.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
+import {rapi} from '/alat.js';
+const TENTANG={ortu:'Hanya bisa melihat jadwal, PR, hasil latihan, dan laporan anaknya sendiri. Nomor siswa dan nama anak harus cocok.',pengajar:'Bisa mengelola siswa, PR, materi, bank soal, laporan, dan pendaftar.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
 const URUT=['superadmin','pengajar','ortu'];
 const SALAH={'auth/email-already-in-use':'Email ini sudah punya akun lama. Hapus dulu di Firebase (Authentication, Users), lalu coba lagi.','auth/weak-password':'Kata sandi terlalu lemah. Pakai minimal 8 karakter.','auth/password-does-not-meet-requirements':'Kata sandi belum memenuhi syarat di Firebase.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/operation-not-allowed':'Login Email/Password belum diaktifkan di Firebase.','auth/admin-restricted-operation':'Pembuatan akun sedang dimatikan di Firebase (Authentication, Settings, User actions).'};
 export function akun({A,initializeApp,config,$,el,F,db,user,PERAN,hapus,kabarkan,gagal}){
-  let data=[];const jelas=()=>$('aTentang').textContent=TENTANG[$('aRole').value];$('aRole').onchange=jelas;jelas();
+  let data=[];const jelas=()=>{$('aTentang').textContent=TENTANG[$('aRole').value];document.querySelectorAll('.untukOrtu').forEach(n=>n.hidden=$('aRole').value!=='ortu')};
+  const lepas=async e=>{const s=await F.getDocs(F.query(F.collection(db,'siswa'),F.where('wali','array-contains',e)));await Promise.all(s.docs.map(d=>F.updateDoc(d.ref,{wali:F.arrayRemove(e)})))};$('aRole').onchange=jelas;jelas();
   const dok=e=>F.doc(db,'akses',e);
   // Akun dibuat lewat koneksi kedua supaya Super Admin tidak ikut keluar.
   // UID-nya dicatat, jadi hanya akun buatan Super Admin yang diakui tanpa verifikasi email.
@@ -13,12 +15,14 @@ export function akun({A,initializeApp,config,$,el,F,db,user,PERAN,hapus,kabarkan
     if(!nama){k.textContent='Isi nama pemilik akun.';return $('aNama').focus()}
     if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(email)){k.textContent='Tulis alamat email dengan benar.';return $('aEmail').focus()}
     if(data.some(d=>d.email===email)){k.textContent='Email ini sudah terdaftar. Ubah perannya di daftar bawah.';return}
+    let anak=null;if(role==='ortu'){const no=$('aNomor').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!no){k.textContent='Isi nomor siswa. Tambahkan anaknya dulu di menu Siswa kalau belum ada.';return $('aNomor').focus()}
+      try{const s=await F.getDoc(F.doc(db,'siswa',no));if(!s.exists()){k.textContent=`Nomor siswa ${no} tidak ditemukan.`;return $('aNomor').focus()}if(rapi(s.data().nama)!==rapi($('aAnak').value)){k.textContent=`Nama anak tidak cocok dengan data nomor ${no}. Periksa lagi supaya laporan tidak salah alamat.`;return $('aAnak').focus()}if(s.data().wali.length>=4){k.textContent='Siswa ini sudah punya 4 orang tua atau wali.';return}anak=s.ref}catch(x){console.error(x);k.textContent='Data siswa belum bisa diperiksa. Coba lagi.';return}}
     const pakaiSandi=$('aCara').value==='sandi',sandi=$('aSandi').value;let uid;
     if(pakaiSandi&&sandi.length<8){k.textContent='Buat kata sandi awal minimal 8 karakter.';return $('aSandi').focus()}
     const t=$('formAkun').querySelector('[type=submit]');if(t.disabled)return;t.disabled=true;k.textContent='Menyimpan';
     try{if(pakaiSandi)uid=await buatAkun(email,sandi)}catch(x){console.error(x.code);k.textContent=SALAH[x.code]??'Akun belum dibuat. Periksa koneksi, lalu coba lagi.';t.disabled=false;return}
-    const ok=await kabarkan(k,()=>F.setDoc(dok(email),{nama,role,...(uid?{uid}:{}),ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');t.disabled=false;
-    if(ok){$('aSandi').value='';k.textContent=`${nama} sudah didaftarkan. Minta ia membuka ${location.host}/masuk ${pakaiSandi?'dengan email dan kata sandi awal tadi':'lalu pilih Lanjutkan dengan Google'}.`;$('aNama').value=$('aEmail').value='';$('aRole').value='ortu';jelas();$('aNama').focus()}};
+    const ok=await kabarkan(k,async()=>{await F.setDoc(dok(email),{nama,role,...(uid?{uid}:{}),ditambahOleh:user.email,ditambahPada:F.serverTimestamp()});if(anak)await F.updateDoc(anak,{wali:F.arrayUnion(email)})},'');t.disabled=false;
+    if(ok){$('aSandi').value=$('aNomor').value=$('aAnak').value='';k.textContent=`${nama} sudah didaftarkan. Minta ia membuka ${location.host}/masuk ${pakaiSandi?'dengan email dan kata sandi awal tadi':'lalu pilih Lanjutkan dengan Google'}.`;$('aNama').value=$('aEmail').value='';$('aRole').value='ortu';jelas();$('aNama').focus()}};
   const jumlahLain=el('p',{className:'kecil'}),kb=el('p',{className:'info'});kb.setAttribute('role','status');
   F.onSnapshot(F.collection(db,'akses'),s=>{
     data=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>URUT.indexOf(a.role)-URUT.indexOf(b.role)||(a.nama??'').localeCompare(b.nama??''));
@@ -43,9 +47,9 @@ export function akun({A,initializeApp,config,$,el,F,db,user,PERAN,hapus,kabarkan
         if(ps.value.length<8){kabar.textContent='Buat kata sandi minimal 8 karakter.';return ps.focus()}
         bs.disabled=true;let uid;try{uid=await buatAkun(d.email,ps.value)}catch(x){console.error(x.code);kabar.textContent=SALAH[x.code]??'Belum berhasil. Periksa koneksi, lalu coba lagi.';bs.disabled=false;return}
         await kabarkan(kabar,()=>F.updateDoc(dok(d.email),{uid,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');bs.disabled=false};
-      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,()=>F.deleteDoc(dok(d.email)),'')))}));
+      return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,async()=>{await lepas(d.email);await F.deleteDoc(dok(d.email))},'')))}));
     const lain=data.filter(d=>d.email!==user.email);$('bersihkan').hidden=!lain.length;jumlahLain.textContent=`Kosongkan ${lain.length} akun lain sekaligus. Akun Anda tetap ada. Data siswa dan pendaftar tidak ikut terhapus.`},gagal);
-  $('bersihkan').append(jumlahLain,hapus('Kosongkan semua akun lain','Ya, kosongkan',()=>kabarkan(kb,async()=>{const s=data.filter(d=>d.email!==user.email);for(let i=0;i<s.length;i+=15){const b=F.writeBatch(db);s.slice(i,i+15).forEach(d=>b.delete(dok(d.email)));await b.commit()}},'')),kb);
+  $('bersihkan').append(jumlahLain,hapus('Kosongkan semua akun lain','Ya, kosongkan',()=>kabarkan(kb,async()=>{const s=data.filter(d=>d.email!==user.email);for(const d of s)if(d.role==='ortu')await lepas(d.email);for(let i=0;i<s.length;i+=15){const b=F.writeBatch(db);s.slice(i,i+15).forEach(d=>b.delete(dok(d.email)));await b.commit()}},'')),kb);
 }
 
 /* Isi situs yang bisa diubah tanpa menyentuh kode */
@@ -57,6 +61,7 @@ export function situs({$,el,F,db,user,hapus,kabarkan,gagal}){
     const p=el('select',{className:'isian'},...TOKOH.map(([v,n])=>el('option',{value:v,textContent:n})));p.value=TOKOH.some(x=>x[0]===t.tokoh)?t.tokoh:'inisial';
     const n=el('div',{className:'guru'},teks('nama','Nama',80),teks('gelar','Gelar',40),teks('ket','Keterangan',120),bidang('tokoh','Gambar',p));
     n.append(hapus('Hapus dari situs','Ya, hapus',()=>{n.remove();kotor=true;$('tKabar').textContent='Ada perubahan yang belum disimpan'}));return n};
+  F.getDoc(F.doc(db,'setelan','drive')).then(s=>{if(s.exists()&&!kotor)$('tDrive').value=s.data().url??''}).catch(console.error);
   const isi=d=>{$('tWa').value='+'+(d.wa??AWAL.wa);$('tAlamat').value=d.alamat??'';$('tPengajar').replaceChildren(...(d.pengajar?.length?d.pengajar:AWAL.pengajar).map(baris))};
   isi(AWAL);F.getDoc(ref).then(s=>{if(s.exists()&&!kotor)isi(s.data())}).catch(e=>{console.error(e);$('tKabar').textContent='Isi situs belum bisa dimuat. Pasang aturan Firestore terbaru.'});
   $('formSitus').addEventListener('input',()=>{kotor=true;$('tKabar').textContent='Ada perubahan yang belum disimpan'});
@@ -65,5 +70,6 @@ export function situs({$,el,F,db,user,hapus,kabarkan,gagal}){
     if(!/^[1-9][0-9]{8,14}$/.test(wa)){k.textContent='Tulis nomor WhatsApp dengan benar.';return $('tWa').focus()}
     const pengajar=[...$('tPengajar').children].map(n=>Object.fromEntries([...n.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value.trim()]))).filter(t=>t.nama);
     if(!pengajar.length){k.textContent='Isi minimal satu pengajar.';return}
-    if(await kabarkan(k,()=>F.setDoc(ref,{wa,alamat:$('tAlamat').value.trim(),pengajar,diubahOleh:user.email,diubahPada:F.serverTimestamp()}),'Tersimpan. Perubahan langsung tampil di situs.')){kotor=false;$('tWa').value='+'+wa}};
+    const drive=$('tDrive').value.trim();if(drive&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(drive)){k.textContent='Alamat Apps Script harus diawali https://script.google.com/macros/s/ dan diakhiri /exec.';return $('tDrive').focus()}
+    if(await kabarkan(k,()=>Promise.all([F.setDoc(F.doc(db,'setelan','drive'),{url:drive}),F.setDoc(ref,{wa,alamat:$('tAlamat').value.trim(),pengajar,diubahOleh:user.email,diubahPada:F.serverTimestamp()})]),'Tersimpan. Perubahan langsung tampil di situs.')){kotor=false;$('tWa').value='+'+wa}};
 }

@@ -48,17 +48,10 @@
       <div class="alat"><input class="isian" id="cari" type="search" placeholder="Cari nama atau nomor" aria-label="Cari nama atau nomor"><div class="saring" id="saring" role="group" aria-label="Saring status"></div></div>
       <div id="daftar"></div><div class="kosong" id="kosong" hidden></div>
     </section>
-    <section id="r-siswa" hidden>
-      <div class="kepala"><h1>Siswa</h1><button class="btn dark" id="bukaSiswa" type="button" aria-expanded="false" aria-controls="formSiswa">Tambah siswa</button></div>
-      <form class="kotak" id="formSiswa" novalidate hidden>
-        <div><label class="t" for="sNama">Nama panggilan anak</label><input class="isian" id="sNama" maxlength="40" autocomplete="off" required></div>
-        <div><label class="t" for="sJenjang">Jenjang</label><select class="isian" id="sJenjang"><option>SD</option><option>SMP</option><option>SMA</option></select></div>
-        <div><label class="t" for="sProgram">Program</label><select class="isian" id="sProgram"><option>Pendampingan PR</option><option>Belajar kelompok</option><option>Persiapan ujian</option></select></div>
-        <fieldset class="penuh"><legend>Orang tua atau wali</legend><div id="sWali"></div></fieldset>
-        <div class="penuh"><button class="btn dark" type="submit">Simpan siswa</button><p class="info" role="status" id="sKabar"></p></div>
-      </form>
-      <div id="listSiswa"></div><div class="kosong" id="kosongSiswa" hidden></div>
-    </section>
+    <section id="r-siswa" hidden></section>
+    <section id="r-pr" hidden></section>
+    <section id="r-materi" hidden></section>
+    <section id="r-soal" hidden></section>
     <section id="r-akun" hidden>
       <div class="kepala"><h1>Akun</h1><p id="jumlahAkun" role="status"></p></div>
       <form class="kotak" id="formAkun" novalidate>
@@ -66,6 +59,8 @@
         <div><label class="t" for="aEmail">Email</label><input class="isian" id="aEmail" type="email" inputmode="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
         <div><label class="t" for="aRole">Peran</label><select class="isian" id="aRole"><option value="ortu">Orang tua/Wali</option><option value="pengajar">Pengajar</option><option value="superadmin">Super Admin</option></select></div>
         <p class="penuh kecil" id="aTentang"></p>
+        <div class="untukOrtu"><label class="t" for="aNomor">Nomor siswa</label><input class="isian" id="aNomor" maxlength="12" autocomplete="off" placeholder="GE26001"></div>
+        <div class="untukOrtu"><label class="t" for="aAnak">Nama lengkap anak</label><input class="isian" id="aAnak" maxlength="80" autocomplete="off"></div>
         <div><label class="t" for="aCara">Cara masuk</label><select class="isian" id="aCara"><option value="google">Akun Google</option><option value="sandi">Email dan kata sandi</option></select></div>
         <div id="aSandiKotak" hidden><label class="t" for="aSandi">Kata sandi awal</label><input class="isian" id="aSandi" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
         <p class="penuh kecil" id="aCaraInfo"></p>
@@ -79,12 +74,13 @@
       <form class="kotak" id="formSitus" novalidate>
         <div><label class="t" for="tWa">Nomor WhatsApp Grow Edu</label><input class="isian" id="tWa" type="tel" inputmode="tel" maxlength="24" autocomplete="off"></div>
         <div class="dua"><label class="t" for="tAlamat">Alamat</label><input class="isian" id="tAlamat" maxlength="200" autocomplete="off"></div>
+        <div class="penuh"><label class="t" for="tDrive">Alamat Apps Script untuk unggah file (boleh kosong)</label><input class="isian" id="tDrive" type="url" maxlength="300" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
         <fieldset class="penuh"><legend>Pengajar di halaman Tentang</legend><div id="tPengajar"></div><button class="btn line" type="button" id="tTambah">Tambah pengajar</button></fieldset>
         <div class="penuh aksi-situs"><button class="btn dark" type="submit">Simpan isi situs</button><a href="/tentang" target="_blank" rel="noopener">Lihat halaman Tentang</a></div>
         <p class="penuh info" role="status" id="tKabar"></p>
       </form>
     </section>
-    <section id="r-wali" hidden><div class="kepala"><h1 id="sapa"></h1></div><div id="listWali"></div><div class="kosong" id="kosongWali" hidden></div></section>
+    <section id="r-wali" hidden></section>
   </div>
 </main>
 

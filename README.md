@@ -8,8 +8,11 @@ Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses
 - `daftar.html`: formulir pendaftaran online
 - `masuk.html`, `masuk.js`: halaman masuk dan pembagian ruang menurut peran
 - `admin.js`: ruang Super Admin (mengatur akun)
-- `pengajar.js`: ruang pengajar (pendaftar, siswa, catatan perkembangan)
+- `alat.js`: alat bersama (formulir, daftar, cetak, unggah file)
+- `kelas.js`: ruang pengajar (siswa, PR, materi, bank soal)
+- `siswa.js`: panel data tiap siswa, dipakai pengajar dan orang tua
 - `wali.js`: ruang orang tua/wali
+- `pengajar.js`: daftar pendaftar
 - `pengajar.html`: mengalihkan alamat lama ke `/masuk`
 - `firebase.js`: penghubung ke project Firebase `growedu-id`
 - `logo.png`, `favicon.png`: logo dan ikon tab
