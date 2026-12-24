@@ -1,7 +1,7 @@
 // Ruang kelas pengajar: daftar siswa, PR semua siswa, materi, dan bank soal.
-import {el,tanggalLokal,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,PDFGAMBAR,buatSiswa} from '/alat.js?v=21';
-import {tombolExcel} from '/presensi.js?v=21';
-import {panel,barisTugas} from '/siswa.js?v=21';
+import {el,tanggalLokal,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,PDFGAMBAR,buatSiswa} from '/alat.js?v=23';
+import {tombolExcel} from '/presensi.js?v=23';
+import {panel,barisTugas} from '/siswa.js?v=23';
 const abjad=k=>(a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'id');
 const kepala=(t,...x)=>el('div',{className:'kepala'},el('h1',{textContent:t}),...x);
 const lipat=(b,f,buka,tutup)=>{f.hidden=true;b.setAttribute('aria-expanded',false);b.onclick=()=>{f.hidden=!f.hidden;b.textContent=f.hidden?buka:tutup;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.querySelector('input,select,textarea')?.focus()}};
@@ -55,6 +55,14 @@ export function soal(ctx,wadah){const {F,db,user,hapus,kabarkan}=ctx,t=el('butto
     return el('div',{},c,b)};
   const n=pantau(F,F.collection(db,'soal'),(a,b)=>abjad('mapel')(a,b)||abjad('bab')(a,b),d=>{const k=kabar(),c=el('input',{type:'checkbox',checked:pilih.has(d.id)});c.setAttribute('aria-label','Pilih soal ini');c.onchange=()=>{c.checked?pilih.add(d.id):pilih.delete(d.id);hitung()};return el('article',{className:'butir soal'},c,el('div',{},el('p',{className:'alinea',textContent:d.pertanyaan}),info([d.mapel,d.jenjang,d.buku,d.bab].filter(Boolean).join(', ')),d.kunci||d.fileKunci?.length?el('details',{},el('summary',{textContent:'Kunci jawaban'}),d.kunci?el('p',{className:'alinea',textContent:d.kunci}):null,...tautanFile(d.fileKunci,'Buka file kunci')):null),el('div',{},tautan(d.tautan,'Buka gambar'),...tautanFile(d.fileSoal,'Buka file soal'),susul(d,k,'fileSoal','Soal','Tambah file soal'),susul(d,k,'fileKunci','Kunci','Tambah file kunci'),hapus('Hapus','Ya, hapus',()=>kabarkan(k,()=>F.deleteDoc(d.ref),'')),k))},'Belum ada soal.');
   const terpilih=()=>n.data.filter(d=>pilih.has(d.id)),jml=info(''),hitung=()=>jml.textContent=pilih.size?`${terpilih().length} soal dipilih.`:'Centang soal untuk menyusun latihan.';hitung();
-  const kertas=kunci=>{const x=terpilih();if(!x.length){k0.textContent='Pilih minimal satu soal.';return}const berkas=x.filter(d=>kunci?d.fileKunci?.length:d.fileSoal?.length||d.tautan).length;k0.textContent=berkas?`${berkas} soal memakai file. Buka dan cetak filenya dari daftar di bawah.`:'';cetak(el('h2',{textContent:`${judul.value.trim()||'Latihan'}${kunci?', kunci jawaban':''}`}),...(kunci?[]:[el('p',{textContent:'Nama: ______________________    Nomor siswa: ______________    Tanggal: ______________'})]),el('ol',{},...x.map(d=>el('li',{className:'alinea',textContent:kunci?[d.kunci,d.fileKunci?.length?'(Lihat file kunci)':''].filter(Boolean).join('\n')||'(kunci belum diisi)':d.pertanyaan+(d.tautan||d.fileSoal?.length?'\n(Lihat file terlampir)':'')}))))};
+  /* File PDF dan gambar ikut masuk ke lembar cetak. Kalau ada yang gagal, tidak dicetak setengah-setengah. */
+  const kertas=async kunci=>{const x=terpilih();if(!x.length){k0.textContent='Pilih minimal satu soal.';return}
+    const berkas=x.map(d=>kunci?d.fileKunci??[]:[...(d.tautan?[{nama:'Gambar soal',url:d.tautan}]:[]),...(d.fileSoal??[])]),jumlah=berkas.flat().length;tombolCetak.forEach(b=>b.disabled=true);
+    try{let gambar=x.map(()=>[]);if(jumlah){let jadi=0;const maju=()=>k0.textContent=`Menyiapkan file, ${jadi} dari ${jumlah} selesai`;maju();const {gambarCetak}=await import('/berkas.js?v=23');gambar=await Promise.all(berkas.map(async(b,i)=>{const g=b.length?await gambarCetak(ctx,b,i?0:190-6*String((kunci&&x[0].kunci)||x[0].pertanyaan).split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/80)),0)):[];jadi+=b.length;maju();return g}))}
+      k0.textContent='';await cetak(el('h2',{textContent:`${judul.value.trim()||'Latihan'}${kunci?', kunci jawaban':''}`}),...(kunci?[]:[el('p',{textContent:'Nama: ______________________    Nomor siswa: ______________    Tanggal: ______________'})]),
+        el('ol',{},...x.map((d,i)=>el('li',{className:gambar[i].length?'pakaiBerkas':''},el('p',{className:'alinea',textContent:kunci?d.kunci||(gambar[i].length?d.pertanyaan:'(kunci belum diisi)'):d.pertanyaan}),...gambar[i]))))
+    }catch(e){console.error(e);k0.textContent=e.pesan?`Belum bisa dicetak. ${e.pesan}`:'Belum bisa dicetak. Periksa koneksi, lalu coba lagi.'}
+    tombolCetak.forEach(b=>b.disabled=false)};
+  const tombolCetak=[['Cetak latihan','btn dark',false],['Cetak kunci','btn line',true]].map(([t,c,k])=>el('button',{className:c,type:'button',textContent:t,onclick:()=>kertas(k)}));
   const w=saring(n,[['teks','Cari soal atau topik'],['jenjang','Semua jenjang',JENJANG]]),lama=n.onubah;n.onubah=d=>{lama();hitung()};
-  wadah.append(kepala('Bank soal',t),f.f,w,el('div',{className:'susunLatihan'},judul,el('button',{className:'btn dark',type:'button',textContent:'Cetak latihan',onclick:()=>kertas(false)}),el('button',{className:'btn line',type:'button',textContent:'Cetak kunci',onclick:()=>kertas(true)}),jml,k0),n)}
+  wadah.append(kepala('Bank soal',t),f.f,w,el('div',{className:'susunLatihan'},judul,...tombolCetak,jml,k0),n)}

@@ -11,6 +11,7 @@ Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses
 - `alat.js`: alat bersama (formulir, daftar, cetak, unggah file)
 - `kelas.js`: ruang pengajar (siswa, PR, materi, bank soal)
 - `siswa.js`: panel data tiap siswa, dipakai pengajar dan orang tua
+- `berkas.js`: memasukkan PDF dan gambar soal ke lembar cetak (`pdfjs.js` dan `pdfjs-worker.js` alat pembacanya, tidak perlu diubah)
 - `presensi.js`: presensi harian dan unduhan Excel (`exceljs.js` alat pembuatnya, tidak perlu diubah)
 - `masukan.js`: masukan orang tua dan tanggapannya
 - `psikologi.js`: pemantauan psikologis dan rangkumannya

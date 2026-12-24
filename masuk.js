@@ -1,7 +1,7 @@
 // Halaman masuk dan pembagian ruang menurut peran.
 // Peran disimpan di Firestore, koleksi "akses", dengan ID dokumen = alamat email.
 // Kode ini hanya mengatur tampilan. Yang menjaga data adalah aturan Firestore.
-import {SDK,config} from '/firebase.js?v=21';
+import {SDK,config} from '/firebase.js?v=23';
 const $=i=>document.getElementById(i);
 const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak);return n};
 const tampil=id=>['tunggu','pintu','tolak','ruang'].forEach(x=>$(x).hidden=x!==id);
@@ -68,9 +68,9 @@ async function buka(u){
     const pilih=r=>{ruang.forEach(([k])=>$('r-'+k).hidden=k!==r);[...$('menu').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r))};
     $('menu').hidden=!ruang.length;
     $('menu').replaceChildren(...ruang.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>pilih(k)});b.dataset.r=k;return b}));
-    if(role==='ortu'){(await import('/wali.js?v=21')).wali(ctx,$('r-wali'));$('r-wali').hidden=false}
-    else{const kelas=await import('/kelas.js?v=21');['siswa','pr','materi','soal'].forEach(k=>kelas[k](ctx,$('r-'+k)));(await import('/pengajar.js?v=21')).pendaftar(ctx);
-      const a=await import('/admin.js?v=21');a.akun(ctx);a.situs(ctx);(await import('/masukan.js?v=21')).masukanAdmin(ctx,$('r-masukan'));(await import('/presensi.js?v=21')).presensi(ctx,$('r-presensi'));pilih('siswa')}
+    if(role==='ortu'){(await import('/wali.js?v=23')).wali(ctx,$('r-wali'));$('r-wali').hidden=false}
+    else{const kelas=await import('/kelas.js?v=23');['siswa','pr','materi','soal'].forEach(k=>kelas[k](ctx,$('r-'+k)));(await import('/pengajar.js?v=23')).pendaftar(ctx);
+      const a=await import('/admin.js?v=23');a.akun(ctx);a.situs(ctx);(await import('/masukan.js?v=23')).masukanAdmin(ctx,$('r-masukan'));(await import('/presensi.js?v=23')).presensi(ctx,$('r-presensi'));pilih('siswa')}
     tampil('ruang');
   }catch(e){terbuka='';gagal(e)}
 }

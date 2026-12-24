@@ -1,5 +1,14 @@
 # Riwayat perubahan
 
+## v23
+- Cetak latihan dan cetak kunci memuat isi file PDF, JPG, dan PNG, semua halaman
+- File baru: berkas.js, pdfjs.js, pdfjs-worker.js. Perlu apps-script-v4
+- Aturan Firestore tetap v10
+
+## v22
+- Cetak latihan dan kunci jawaban: tanggal, judul halaman, alamat situs, dan nomor halaman dari browser tidak ikut tercetak, hanya logo Grow Edu
+- Aturan Firestore tetap v10
+
 ## v21
 - Nomor siswa melanjutkan nomor terbesar yang masih terdaftar, kembali ke 001 kalau daftar siswa kosong
 - Menu Presensi: hadir, izin, sakit, alpa per tanggal, tersimpan di sistem

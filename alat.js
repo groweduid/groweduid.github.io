@@ -1,5 +1,5 @@
 // Alat bersama untuk ruang pengajar dan orang tua.
-import {SKRIP} from '/firebase.js?v=21';
+import {SKRIP} from '/firebase.js?v=23';
 export const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak.filter(x=>x!=null));return n};
 export const JENJANG=['SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 export const tanggalLokal=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -42,8 +42,10 @@ export const bagian=(label,daftar)=>{const m=el('div',{className:'saring sub'}),
   return {n:el('div',{},m,isi),henti:()=>Object.values(jadi).forEach(x=>[x,...x.querySelectorAll('*')].forEach(y=>y.henti?.()))}};
 
 /* Cetak hanya bagian yang dipilih */
-export const cetak=(...isi)=>{const p=el('div',{id:'cetak'},el('img',{src:'/logo.png',alt:'Grow Edu',width:143,height:56}),...isi);document.body.append(p);document.body.classList.add('mencetak');
-  const beres=()=>{p.remove();document.body.classList.remove('mencetak');removeEventListener('afterprint',beres)};addEventListener('afterprint',beres);window.print()};
+/* Margin halaman dibuat 0 supaya browser tidak menambahkan tanggal, judul, alamat situs, dan nomor halaman.
+   Jarak tepinya diganti kepala dan kaki tabel kosong, yang berulang di setiap halaman. */
+export const cetak=async(...isi)=>{const jarak=t=>el(t,{},el('tr',{},el('td',{}))),p=el('div',{id:'cetak'},el('style',{textContent:'@page{margin:0}'}),el('table',{},jarak('thead'),jarak('tfoot'),el('tbody',{},el('tr',{},el('td',{},el('img',{src:'/logo.png',alt:'Grow Edu',width:143,height:56}),...isi)))));document.body.append(p);
+  const beres=()=>{p.remove();document.body.classList.remove('mencetak');removeEventListener('afterprint',beres)};await Promise.all([...p.querySelectorAll('img')].map(g=>g.decode().catch(()=>{})));document.body.classList.add('mencetak');addEventListener('afterprint',beres);window.print()};
 
 /* Nomor siswa melanjutkan nomor terbesar yang masih terdaftar tahun ini, jadi kembali ke 001 kalau daftarnya kosong.
    Dibuat dalam satu transaksi, dan nomor yang sudah ada selalu dilewati, jadi tidak mungkin kembar. */
@@ -53,9 +55,10 @@ export const buatSiswa=async({F,db},{nama,jenjang,program,buku=''},wali=[])=>{co
 
 /* Unggah file ke Google Drive lewat Apps Script. Alamatnya diatur Super Admin di menu Situs. */
 const MAKS=10*1024*1024,sudah=new WeakMap();
+export const alamatSkrip=async ctx=>{const s=await ctx.F.getDoc(ctx.F.doc(ctx.db,'setelan','drive'));return (s.exists()&&s.data().url)||SKRIP};
 export const unggah=async(ctx,file,jenis,nama=file.name)=>{if(sudah.has(file))return sudah.get(file);const salah=p=>Object.assign(new Error(p),{pesan:p});
   if(file.size>MAKS)throw salah('File terlalu besar. Maksimal 10 MB.');
-  const s=await ctx.F.getDoc(ctx.F.doc(ctx.db,'setelan','drive')),url=(s.exists()&&s.data().url)||SKRIP;
+  const url=await alamatSkrip(ctx);
   const data=await new Promise((y,x)=>{const r=new FileReader();r.onload=()=>y(r.result.split(',')[1]);r.onerror=x;r.readAsDataURL(file)});
   let h;try{h=await(await fetch(url,{method:'POST',body:JSON.stringify({token:await ctx.token(),nama,tipe:file.type,jenis,data})})).json()}catch(e){console.error(e);throw salah('File belum terkirim ke Google Drive. Periksa alamat Apps Script, lalu coba lagi.')}
   if(!h.ok)throw salah(h.pesan||'Google Drive menolak file ini.');sudah.set(file,h.url);return h.url};
