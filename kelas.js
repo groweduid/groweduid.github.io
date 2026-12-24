@@ -1,6 +1,6 @@
 // Ruang kelas pengajar: daftar siswa, PR semua siswa, materi, dan bank soal.
-import {el,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA} from '/alat.js';
-import {panel,barisTugas} from '/siswa.js';
+import {el,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,buatSiswa} from '/alat.js?v=15';
+import {panel,barisTugas} from '/siswa.js?v=15';
 const abjad=k=>(a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'id');
 const kepala=(t,...x)=>el('div',{className:'kepala'},el('h1',{textContent:t}),...x);
 const lipat=(b,f,buka,tutup)=>{f.hidden=true;b.setAttribute('aria-expanded',false);b.onclick=()=>{f.hidden=!f.hidden;b.textContent=f.hidden?buka:tutup;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.querySelector('input,select,textarea')?.focus()}};
@@ -8,8 +8,7 @@ const lipat=(b,f,buka,tutup)=>{f.hidden=true;b.setAttribute('aria-expanded',fals
 export function siswa(ctx,wadah){
   const {F,db,user,hapus,kabarkan,gagal}=ctx;let data=[],terbuka=null,cari='';ctx.ortu=[];const tunggu=new Set();ctx.saatOrtu=f=>{tunggu.add(f);f(ctx.ortu)};
   const tambah=el('button',{className:'btn dark',type:'button',textContent:'Tambah siswa'}),f=isian([{k:'nama',label:'Nama lengkap anak',maks:80,wajib:true},{k:'jenjang',label:'Jenjang',jenis:'pilih',opsi:JENJANG},{k:'program',label:'Program',jenis:'pilih',opsi:PROGRAM},{k:'buku',label:'Buku acuan (boleh kosong)',maks:200,penuh:true}],'Simpan dan buat nomor siswa',async v=>{
-    // Nomor dibuat berurutan dalam satu transaksi, jadi tidak mungkin kembar
-    const nomor=await F.runTransaction(db,async t=>{const c=F.doc(db,'setelan','nomor'),x=await t.get(c),th=String(new Date().getFullYear()).slice(2),lama=x.exists()?x.data():{},u=(lama['t'+th]??0)+1,no=`GE${th}${String(u).padStart(3,'0')}`;t.set(c,{...lama,['t'+th]:u});t.set(F.doc(db,'siswa',no),{nomor:no,...v,wali:[],dibuat:F.serverTimestamp()});return no});
+    const nomor=await buatSiswa(ctx,v);
     return `${v.nama} mendapat nomor siswa ${nomor}. Berikan nomor ini ke orang tuanya.`});
   lipat(tambah,f.f,'Tambah siswa','Tutup formulir');
   const kotakCari=el('input',{className:'isian',type:'search',placeholder:'Cari nama atau nomor siswa'});kotakCari.setAttribute('aria-label','Cari nama atau nomor siswa');kotakCari.oninput=()=>{cari=rapi(kotakCari.value);gambar()};

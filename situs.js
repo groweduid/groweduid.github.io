@@ -2,6 +2,7 @@
 /* Data bawaan. Isi yang disimpan Super Admin di menu Situs akan menggantikannya. */
 let WA='6288741093704';
 let ALAMAT='';
+let SKRIP=''; // alamat Apps Script pengganti dari menu Situs
 const $=i=>document.getElementById(i);
 const isi=(id,html)=>{const e=$(id);if(e)e.innerHTML=html()};
 const stages=[
@@ -49,7 +50,7 @@ const gambarKontak=()=>{const k=$('kontak');if(!k)return;k.replaceChildren();
   if(ALAMAT)k.append('Alamat: '+ALAMAT)};
 gambarKontak();
 /* Isi terbaru dari menu Situs. Salinan terakhir dipakai dulu supaya tampilan tidak berkedip. */
-const pakai=d=>{if(/^[1-9][0-9]{8,14}$/.test(d?.wa))WA=d.wa;if(typeof d?.alamat==='string')ALAMAT=d.alamat;if(Array.isArray(d?.pengajar)&&d.pengajar.length)tutors=d.pengajar.map(t=>({...t,nama:String(t.nama??'')}));gambarKontak();gambarPengajar()};
+const pakai=d=>{if(/^[1-9][0-9]{8,14}$/.test(d?.wa))WA=d.wa;if(typeof d?.alamat==='string')ALAMAT=d.alamat;if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d?.skrip))SKRIP=d.skrip;else SKRIP='';if(Array.isArray(d?.pengajar)&&d.pengajar.length)tutors=d.pengajar.map(t=>({...t,nama:String(t.nama??'')}));gambarKontak();gambarPengajar()};
 const buka=v=>v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields??{}).map(([k,x])=>[k,buka(x)])):v.arrayValue?(v.arrayValue.values??[]).map(buka):Object.values(v)[0];
 try{const c=localStorage.getItem('situs');if(c)pakai(JSON.parse(c))}catch{}
 fetch('https://firestore.googleapis.com/v1/projects/growedu-id/databases/(default)/documents/setelan/situs').then(r=>r.ok?r.json():null).then(j=>{if(!j?.fields)return;const d=buka({mapValue:{fields:j.fields}});pakai(d);try{localStorage.setItem('situs',JSON.stringify(d))}catch{}}).catch(()=>{});
@@ -109,11 +110,13 @@ if(reg){
     if(R('situsweb').value)return;
     const b=$('kirim');b.disabled=true;b.textContent='Mengirim';$('stat').textContent='';
     try{
-      const {SDK,config}=await import('/firebase.js');
+      const {SDK,config,SKRIP:bawaan}=await import('/firebase.js?v=15');
       const [{initializeApp},F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore-lite.js')]);
       reg.db||=F.getFirestore(initializeApp(config));
       const kirim=F.addDoc(F.collection(reg.db,'pendaftar'),{ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim(),setuju:true,status:'Baru',dibuat:F.serverTimestamp()});
       await Promise.race([kirim,new Promise((_,x)=>setTimeout(()=>x(new Error('lama')),20000))]);
+      // Beri tahu lewat email. Kalau gagal, datanya tetap aman di daftar Pendaftar.
+      fetch(SKRIP||bawaan,{method:'POST',keepalive:true,body:JSON.stringify({aksi:'daftar',ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim()})}).catch(console.error);
       $('halo').textContent=R('ortu').value.trim();
       $('lanjut').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Halo Grow Edu, saya ${R('ortu').value.trim()}. Saya baru mengisi formulir pendaftaran untuk jenjang ${R('level').value}, ${R('prog').value}.`)}`;
       reg.hidden=true;$('sukses').hidden=false;$('sukses').focus();

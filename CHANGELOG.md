@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## v15
+- Menambah akun orang tua bisa sekaligus menambah anaknya, nomor siswa dibuat otomatis
+- Pendaftar baru dari situs dikirim ke email Grow Edu
+- Alamat Apps Script sudah terpasang bawaan
+- Perlu apps-script-v2. Aturan Firestore tetap v6
+
+## v14
+- Penanda versi pada setiap file, supaya browser tidak mencampur file lama dan baru setelah pembaruan
+- Aturan Firestore tetap v6, Apps Script tetap v1
+
 ## v13
 - Nomor siswa otomatis untuk setiap anak
 - Orang tua hanya terhubung kalau nomor siswa dan nama anak cocok

@@ -9,3 +9,5 @@ export const config={
   messagingSenderId:'759333239261',
   appId:'1:759333239261:web:ad1cc1f722861212151e34'
 };
+// Apps Script Grow Edu: menyimpan file ke Google Drive dan mengirim email pendaftar.
+export const SKRIP='https://script.google.com/macros/s/AKfycbwfgeTj6p_hO8Z1oncDQ48OpFGqdkyQWHdLUL05YfHQIR65l2ep1Yxj9g71MsSIjElWWg/exec';

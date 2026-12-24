@@ -1,4 +1,5 @@
 // Alat bersama untuk ruang pengajar dan orang tua.
+import {SKRIP} from '/firebase.js?v=15';
 export const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak.filter(x=>x!=null));return n};
 export const JENJANG=['SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 export const tanggalLokal=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -44,12 +45,15 @@ export const bagian=(label,daftar)=>{const m=el('div',{className:'saring sub'}),
 export const cetak=(...isi)=>{const p=el('div',{id:'cetak'},el('img',{src:'/logo.png',alt:'Grow Edu',width:143,height:56}),...isi);document.body.append(p);document.body.classList.add('mencetak');
   const beres=()=>{p.remove();document.body.classList.remove('mencetak');removeEventListener('afterprint',beres)};addEventListener('afterprint',beres);window.print()};
 
+/* Nomor siswa dibuat berurutan dalam satu transaksi, jadi tidak mungkin kembar */
+export const buatSiswa=({F,db},{nama,jenjang,program,buku=''},wali=[])=>F.runTransaction(db,async t=>{const c=F.doc(db,'setelan','nomor'),x=await t.get(c),th=String(new Date().getFullYear()).slice(2),lama=x.exists()?x.data():{},u=(lama['t'+th]??0)+1,nomor=`GE${th}${String(u).padStart(3,'0')}`;
+  t.set(c,{...lama,['t'+th]:u});t.set(F.doc(db,'siswa',nomor),{nomor,nama,jenjang,program,buku,wali,dibuat:F.serverTimestamp()});return nomor});
+
 /* Unggah file ke Google Drive lewat Apps Script. Alamatnya diatur Super Admin di menu Situs. */
 const MAKS=10*1024*1024;
 export const unggah=async(ctx,file,jenis)=>{const salah=p=>Object.assign(new Error(p),{pesan:p});
   if(file.size>MAKS)throw salah('File terlalu besar. Maksimal 10 MB.');
-  const s=await ctx.F.getDoc(ctx.F.doc(ctx.db,'setelan','drive')),url=s.exists()?s.data().url:'';
-  if(!url)throw salah('Unggah file belum diaktifkan. Tempel tautan Google Drive, atau minta Super Admin mengisi alamat Apps Script di menu Situs.');
+  const s=await ctx.F.getDoc(ctx.F.doc(ctx.db,'setelan','drive')),url=(s.exists()&&s.data().url)||SKRIP;
   const data=await new Promise((y,x)=>{const r=new FileReader();r.onload=()=>y(r.result.split(',')[1]);r.onerror=x;r.readAsDataURL(file)});
   let h;try{h=await(await fetch(url,{method:'POST',body:JSON.stringify({token:await ctx.token(),nama:file.name,tipe:file.type,jenis,data})})).json()}catch(e){console.error(e);throw salah('File belum terkirim ke Google Drive. Periksa alamat Apps Script, lalu coba lagi.')}
   if(!h.ok)throw salah(h.pesan||'Google Drive menolak file ini.');return h.url};

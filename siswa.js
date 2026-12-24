@@ -1,5 +1,5 @@
 // Data siswa. Panel yang sama dipakai pengajar (bisa mengubah) dan orang tua (membaca, menambah PR dan jadwal di rumah).
-import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian,cetak} from '/alat.js';
+import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian,cetak} from '/alat.js?v=15';
 const CAPAIAN=['Perlu didampingi','Mulai paham','Sudah mandiri'],STATUS=['Belum dikerjakan','Sedang dikerjakan','Selesai'];
 const terbaru=k=>(a,b)=>String(b[k]??'').localeCompare(String(a[k]??''));
 
