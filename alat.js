@@ -1,5 +1,5 @@
 // Alat bersama untuk ruang pengajar dan orang tua.
-import {SKRIP} from '/firebase.js?v=18';
+import {SKRIP} from '/firebase.js?v=21';
 export const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak.filter(x=>x!=null));return n};
 export const JENJANG=['SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 export const tanggalLokal=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -18,13 +18,13 @@ export const isian=(bidang,tombol,kirim)=>{
   const f=el('form',{className:'kotak',noValidate:true}),id=++nomorForm,k=kabar(),b=el('button',{className:'btn dark',type:'submit',textContent:tombol}),n={};
   bidang.forEach(x=>{
     const c=x.jenis==='panjang'?el('textarea',{rows:x.baris??3,maxLength:x.maks??1500}):x.jenis==='pilih'?el('select',{},...x.opsi.map(o=>Array.isArray(o)?el('option',{value:o[0],textContent:o[1]}):el('option',{textContent:o}))):el('input',{type:{tanggal:'date',jam:'time',angka:'number',file:'file',url:'url'}[x.jenis]??'text',autocomplete:'off'});
-    if(x.jenis==='angka'){c.min=0;c.max=x.maks??100;c.step='any';c.inputMode='decimal'}else if(!x.jenis)c.maxLength=x.maks??120;if(x.terima)c.accept=x.terima;
+    if(x.jenis==='angka'){c.min=0;c.max=x.maks??100;c.step='any';c.inputMode='decimal'}else if(!x.jenis)c.maxLength=x.maks??120;if(x.terima)c.accept=x.terima;if(x.banyak)c.multiple=true;
     c.className='isian';c.id=`f${id}-${x.k}`;if(x.awal!==undefined)c.value=x.awal;n[x.k]=c;
     f.append(el('div',{className:x.penuh||x.jenis==='panjang'?'penuh':''},el('label',{className:'t',htmlFor:c.id,textContent:x.label}),c,x.bantu?info(x.bantu):null))});
   f.append(el('div',{className:'penuh'},b,k));
   f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;
     for(const x of bidang){const c=n[x.k];if(x.wajib&&!c.value.trim()){k.textContent=`Isi ${x.label.toLowerCase()}.`;return c.focus()}if(c.value&&!c.checkValidity()){k.textContent=`${x.label} belum benar.`;return c.focus()}}
-    const v={};bidang.forEach(x=>{const c=n[x.k];v[x.k]=x.jenis==='file'?c.files[0]??null:x.jenis==='angka'?(c.value===''?null:Number(c.value)):c.value.trim()});
+    const v={};bidang.forEach(x=>{const c=n[x.k];v[x.k]=x.jenis==='file'?(x.banyak?[...c.files]:c.files[0]??null):x.jenis==='angka'?(c.value===''?null:Number(c.value)):c.value.trim()});
     b.disabled=true;k.textContent='Menyimpan';
     try{const h=await kirim(v,k);if(h!==false){bidang.forEach(x=>{if(!x.tetap)n[x.k].value=x.awal??(x.jenis==='pilih'?n[x.k].options[0]?.value??'':'')});k.textContent=typeof h==='string'?h:'Tersimpan';const t=k.textContent;setTimeout(()=>{if(k.textContent===t)k.textContent=''},5000)}}
     catch(x){console.error(x);k.textContent=x.pesan??(x.code==='permission-denied'?'Akun Anda tidak punya izin untuk ini.':'Belum tersimpan. Periksa koneksi, lalu coba lagi.')}
@@ -45,16 +45,19 @@ export const bagian=(label,daftar)=>{const m=el('div',{className:'saring sub'}),
 export const cetak=(...isi)=>{const p=el('div',{id:'cetak'},el('img',{src:'/logo.png',alt:'Grow Edu',width:143,height:56}),...isi);document.body.append(p);document.body.classList.add('mencetak');
   const beres=()=>{p.remove();document.body.classList.remove('mencetak');removeEventListener('afterprint',beres)};addEventListener('afterprint',beres);window.print()};
 
-/* Nomor siswa dibuat berurutan dalam satu transaksi, jadi tidak mungkin kembar */
-export const buatSiswa=({F,db},{nama,jenjang,program,buku=''},wali=[])=>F.runTransaction(db,async t=>{const c=F.doc(db,'setelan','nomor'),x=await t.get(c),th=String(new Date().getFullYear()).slice(2),lama=x.exists()?x.data():{},u=(lama['t'+th]??0)+1,nomor=`GE${th}${String(u).padStart(3,'0')}`;
-  t.set(c,{...lama,['t'+th]:u});t.set(F.doc(db,'siswa',nomor),{nomor,nama,jenjang,program,buku,wali,dibuat:F.serverTimestamp()});return nomor});
+/* Nomor siswa melanjutkan nomor terbesar yang masih terdaftar tahun ini, jadi kembali ke 001 kalau daftarnya kosong.
+   Dibuat dalam satu transaksi, dan nomor yang sudah ada selalu dilewati, jadi tidak mungkin kembar. */
+export const buatSiswa=async({F,db},{nama,jenjang,program,buku=''},wali=[])=>{const th=String(new Date().getFullYear()).slice(2),awal=`GE${th}`,akhir=Math.max(0,...(await F.getDocs(F.collection(db,'siswa'))).docs.filter(d=>d.id.startsWith(awal)).map(d=>Number(d.id.slice(4))||0));
+  return F.runTransaction(db,async t=>{const c=F.doc(db,'setelan','nomor'),x=await t.get(c);let u=akhir+1,nomor;for(;;u++){nomor=awal+String(u).padStart(3,'0');if(!(await t.get(F.doc(db,'siswa',nomor))).exists())break}
+    t.set(c,{...(x.exists()?x.data():{}),['t'+th]:u});t.set(F.doc(db,'siswa',nomor),{nomor,nama,jenjang,program,buku,wali,dibuat:F.serverTimestamp()});return nomor})};
 
 /* Unggah file ke Google Drive lewat Apps Script. Alamatnya diatur Super Admin di menu Situs. */
-const MAKS=10*1024*1024;
-export const unggah=async(ctx,file,jenis)=>{const salah=p=>Object.assign(new Error(p),{pesan:p});
+const MAKS=10*1024*1024,sudah=new WeakMap();
+export const unggah=async(ctx,file,jenis,nama=file.name)=>{if(sudah.has(file))return sudah.get(file);const salah=p=>Object.assign(new Error(p),{pesan:p});
   if(file.size>MAKS)throw salah('File terlalu besar. Maksimal 10 MB.');
   const s=await ctx.F.getDoc(ctx.F.doc(ctx.db,'setelan','drive')),url=(s.exists()&&s.data().url)||SKRIP;
   const data=await new Promise((y,x)=>{const r=new FileReader();r.onload=()=>y(r.result.split(',')[1]);r.onerror=x;r.readAsDataURL(file)});
-  let h;try{h=await(await fetch(url,{method:'POST',body:JSON.stringify({token:await ctx.token(),nama:file.name,tipe:file.type,jenis,data})})).json()}catch(e){console.error(e);throw salah('File belum terkirim ke Google Drive. Periksa alamat Apps Script, lalu coba lagi.')}
-  if(!h.ok)throw salah(h.pesan||'Google Drive menolak file ini.');return h.url};
+  let h;try{h=await(await fetch(url,{method:'POST',body:JSON.stringify({token:await ctx.token(),nama,tipe:file.type,jenis,data})})).json()}catch(e){console.error(e);throw salah('File belum terkirim ke Google Drive. Periksa alamat Apps Script, lalu coba lagi.')}
+  if(!h.ok)throw salah(h.pesan||'Google Drive menolak file ini.');sudah.set(file,h.url);return h.url};
+export const PDFGAMBAR='.pdf,.png,.jpg,.jpeg';
 export const TERIMA='.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg';

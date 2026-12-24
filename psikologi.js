@@ -1,5 +1,5 @@
 // Pemantauan psikologis. Catatan hanya untuk pemantau yang ditunjuk; orang tua hanya menerima rangkuman yang diterbitkan.
-import {el,tanggalLokal,bacaTanggal,daftarSemester,info,kabar,isian,pantau} from '/alat.js?v=18';
+import {el,tanggalLokal,bacaTanggal,daftarSemester,info,kabar,isian,pantau} from '/alat.js?v=21';
 export const ASPEK=[['emosi','Mengelola emosi'],['percaya','Percaya diri'],['motivasi','Motivasi belajar'],['fokus','Fokus saat belajar'],['mandiri','Kemandirian'],['sosial','Bergaul dengan teman']];
 export const TINGKAT=['Belum diamati','Perlu didukung','Mulai berkembang','Berkembang baik'];
 const LANJUT=['Tidak perlu tindak lanjut','Pantau lagi','Bicarakan dengan orang tua','Sarankan ke psikolog atau dokter'];
@@ -53,7 +53,7 @@ export const psikologis=(ctx,s)=>{
   /* Persetujuan orang tua dicatat dulu sebelum pengamatan pertama */
   const mulai=()=>{const gerbang=el('div'),k=kabar();let ada=null;const isi=el('div');n.replaceChildren(gerbang,k,isi);
     const minta=isian([{k:'pemberi',label:'Nama orang tua atau wali yang menyetujui',maks:80,wajib:true},{k:'tanggal',label:'Tanggal persetujuan',jenis:'tanggal',awal:tanggalLokal(),wajib:true}],'Catat persetujuan',async v=>{await F.setDoc(izin,{...v,oleh:user.nama,dibuat:waktu()});return ''}).f;
-    n.henti=F.onSnapshot(izin,d=>{const v=d.exists()?d.data():null;gerbang.replaceChildren(...(v?[info(`Disetujui ${v.pemberi}, ${bacaTanggal(v.tanggal)}. Dicatat oleh ${v.oleh}. Catatan di sini hanya bisa dibuka pemantau psikologis dan Super Admin.`),hapus('Persetujuan ditarik','Ya, hentikan pemantauan',()=>kabarkan(k,()=>F.deleteDoc(izin),''))]:[el('h3',{textContent:'Persetujuan orang tua'}),info('Data psikologis anak bersifat pribadi. Jelaskan dulu tujuannya ke orang tua, lalu catat persetujuannya di sini sebelum mulai mengamati.'),minta]));
+    n.henti=F.onSnapshot(izin,d=>{const v=d.exists()&&d.data().aktif!==false?d.data():null;gerbang.replaceChildren(...(v?[info(`Disetujui ${v.pemberi}, ${bacaTanggal(v.tanggal)}. Dicatat oleh ${v.oleh}. Catatan di sini hanya bisa dibuka pemantau psikologis dan Super Admin.`),hapus('Persetujuan ditarik','Ya, hentikan pemantauan',()=>kabarkan(k,()=>F.updateDoc(izin,{aktif:false,oleh:user.nama,dibuat:waktu()}),''))]:[el('h3',{textContent:'Persetujuan orang tua'}),info('Data psikologis anak bersifat pribadi. Jelaskan dulu tujuannya ke orang tua, lalu catat persetujuannya di sini sebelum mulai mengamati.'),minta]));
       if(ada===!!v)return;ada=!!v;isi.querySelectorAll('*').forEach(x=>x.henti?.());isi.replaceChildren(...(ada?[...catatan(),...rangkuman()]:[]))},e=>{console.error(e);tutup(e.code==='permission-denied'?'Bagian ini belum bisa dibuka. Pasang aturan Firestore terbaru.':'Data belum bisa dimuat. Periksa koneksi, lalu muat ulang.')})};
   if(user.role==='superadmin')mulai();else F.getDoc(F.doc(db,'akses',user.email)).then(d=>d.data()?.psikologis===true?mulai():tutup('Bagian ini khusus pemantau psikologis. Super Admin bisa memberi akses lewat menu Akun.')).catch(e=>{console.error(e);tutup('Data belum bisa dimuat. Periksa koneksi, lalu muat ulang.')});
   return n};

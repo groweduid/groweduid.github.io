@@ -1,7 +1,9 @@
 // Data siswa. Panel yang sama dipakai pengajar (bisa mengubah) dan orang tua (membaca, menambah PR dan jadwal di rumah).
-import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian} from '/alat.js?v=18';
-import {unduhLaporan,kutipan} from '/laporan.js?v=18';
-import {psikologis,terbit,rangkumanTerbit,tampilRangkuman} from '/psikologi.js?v=18';
+import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian} from '/alat.js?v=21';
+import {unduhLaporan,kutipan} from '/laporan.js?v=21';
+import {hapusPresensi} from '/presensi.js?v=21';
+import {masukanOrtu} from '/masukan.js?v=21';
+import {psikologis,terbit,rangkumanTerbit,tampilRangkuman} from '/psikologi.js?v=21';
 const CAPAIAN=['Perlu didampingi','Mulai paham','Sudah mandiri'],STATUS=['Belum dikerjakan','Sedang dikerjakan','Selesai'];
 const terbaru=k=>(a,b)=>String(b[k]??'').localeCompare(String(a[k]??''));
 
@@ -90,9 +92,12 @@ export const panel=(ctx,s,staf)=>{
       if(rapi(v.anak)!==rapi(s.nama))salah(`Nama anak tidak sama dengan data siswa ${s.nomor??''}. Periksa lagi sebelum menghubungkan.`);if(!ctx.ortu.some(o=>o.email===e))salah('Email itu belum terdaftar sebagai Orang tua/Wali.');if(s.wali.length>=4)salah('Paling banyak 4 orang tua atau wali.');
       await F.updateDoc(F.doc(db,'siswa',s.id),{wali:F.arrayUnion(e)});return 'Orang tua terhubung'});
     n.append(f.f,el('h3',{textContent:'Orang tua atau wali'}),daftar,kw,h.f);
-    if(user.role==='superadmin')n.append(hapus('Hapus siswa','Ya, hapus siswa dan semua datanya',()=>kabarkan(kd,async()=>{for(const c of['catatan','tugas','nilai','jadwal','aktivitas','laporan','psikologis','rangkuman','persetujuan'])for(;;){const q=await F.getDocs(F.query(akar(c),F.limit(200)));if(!q.docs.length)break;const b=F.writeBatch(db);q.docs.forEach(x=>b.delete(x.ref));await b.commit()}await F.deleteDoc(F.doc(db,'siswa',s.id))},'')),kd);return n};
+    n.append(hapus('Hapus siswa','Ya, hapus siswa dan semua datanya',async()=>{
+      // Data psikologis dihapus lebih dulu, jadi kalau tidak berhak tidak ada data lain yang terlanjur hilang
+      let psi=['psikologis','rangkuman','persetujuan'];if(user.role!=='superadmin')try{if(!(await F.getDoc(F.doc(akar('persetujuan'),'psikologis'))).exists())psi=[];else await F.getDocs(akar('psikologis'))}catch(e){console.error(e);kd.textContent=e.code==='permission-denied'?'Siswa ini punya data psikologis. Hanya pemantau psikologis atau Super Admin yang bisa menghapusnya.':'Belum berhasil. Periksa koneksi, lalu coba lagi.';return}
+      return kabarkan(kd,async()=>{await hapusPresensi(ctx,s.id);for(const c of[...psi,'catatan','tugas','nilai','jadwal','aktivitas','laporan'])for(;;){const q=await F.getDocs(F.query(akar(c),F.limit(200)));if(!q.docs.length)break;const b=F.writeBatch(db);q.docs.forEach(x=>b.delete(x.ref));await b.commit()}await F.deleteDoc(F.doc(db,'siswa',s.id))},'')}),kd);return n};
 
-  return bagian(`Data ${s.nama}`,staf?[['catatan','Catatan',catatan],['tugas','PR',tugas],['nilai','Latihan',nilai],['jadwal','Jadwal',jadwal],['psikologis','Psikologis',()=>psikologis(ctx,s)],['laporan','Laporan',laporan],['data','Data & orang tua',data]]:[['jadwal','Jadwal',jadwal],['catatan','Aktivitas',catatan],['tugas','PR',tugas],['nilai','Hasil latihan',nilai],['laporan','Laporan',laporan]])};
+  return bagian(`Data ${s.nama}`,staf?[['catatan','Catatan',catatan],['tugas','PR',tugas],['nilai','Latihan',nilai],['jadwal','Jadwal',jadwal],['psikologis','Psikologis',()=>psikologis(ctx,s)],['laporan','Laporan',laporan],['data','Data & orang tua',data]]:[['jadwal','Jadwal',jadwal],['catatan','Aktivitas',catatan],['tugas','PR',tugas],['nilai','Hasil latihan',nilai],['laporan','Laporan',laporan],['masukan','Masukan',()=>masukanOrtu(ctx,s)]])};
 
 export const barisTugas=({F,hapus,kabarkan},d,staf,denganNama)=>{const k=kabar(),telat=d.tenggat&&d.tenggat<tanggalLokal()&&d.status!==STATUS[2];let st;
   if(staf){st=el('select',{className:'isian'},...STATUS.map(x=>el('option',{textContent:x})));st.value=d.status;st.setAttribute('aria-label',`Status ${d.judul}`);st.onchange=()=>kabarkan(k,()=>F.updateDoc(d.ref,{status:st.value}),'Tersimpan')}else st=el('span',{className:'cap',textContent:d.status});

@@ -1,5 +1,23 @@
 # Riwayat perubahan
 
+## v21
+- Nomor siswa melanjutkan nomor terbesar yang masih terdaftar, kembali ke 001 kalau daftar siswa kosong
+- Menu Presensi: hadir, izin, sakit, alpa per tanggal, tersimpan di sistem
+- Unduh Excel: lembar presensi kosong untuk dicetak, dan rekap presensi sebagai cadangan
+- File baru: presensi.js, exceljs.js. Perlu aturan-firestore-v10
+
+## v20
+- Pengajar bisa membuka menu Masukan, Akun, dan Situs, serta menghapus siswa
+- Pengajar hanya bisa menambah dan mengubah akun orang tua, bukan akun Pengajar atau Super Admin
+- Catatan psikologis tetap khusus pemantau yang ditunjuk Super Admin
+- Perlu aturan-firestore-v9
+
+## v19
+- Bank soal: unggah file soal dan file kunci jawaban secara terpisah, PDF atau gambar, bisa beberapa file
+- File soal dan kunci bisa disusulkan ke soal yang sudah tersimpan
+- Orang tua bisa mengirim masukan untuk Grow Edu, Super Admin membaca dan menanggapinya
+- File baru: masukan.js. Perlu aturan-firestore-v8. Apps Script tetap v3
+
 ## v18
 - Pengajar yang ditunjuk Super Admin bisa mencatat pemantauan psikologis siswa
 - Pemantauan dimulai setelah persetujuan orang tua dicatat

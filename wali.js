@@ -1,6 +1,6 @@
 // Ruang orang tua: hanya data anak yang terhubung ke akunnya.
-import {el,info,isian,rapi} from '/alat.js?v=18';
-import {panel} from '/siswa.js?v=18';
+import {el,info,isian,rapi} from '/alat.js?v=21';
+import {panel} from '/siswa.js?v=21';
 export function wali(ctx,wadah){
   const {F,db,user,gagal}=ctx,isi=el('div'),anak=el('div',{className:'saring'}),minta=el('div'),ref=F.doc(db,'klaim',user.email);let data=[],kini=null,p=null,ket,judul,klaim=null;anak.setAttribute('role','group');anak.setAttribute('aria-label','Pilih anak');
   wadah.append(el('div',{className:'kepala'},el('h1',{textContent:`Halo, ${user.nama}`})),anak,isi,minta);

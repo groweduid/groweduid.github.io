@@ -7,10 +7,12 @@ Situs statis untuk GitHub Pages: https://groweduid.github.io. Tidak perlu proses
 - `gaya.css`: tampilan
 - `daftar.html`: formulir pendaftaran online
 - `masuk.html`, `masuk.js`: halaman masuk dan pembagian ruang menurut peran
-- `admin.js`: ruang Super Admin (mengatur akun)
+- `admin.js`: menu Akun dan Situs
 - `alat.js`: alat bersama (formulir, daftar, cetak, unggah file)
 - `kelas.js`: ruang pengajar (siswa, PR, materi, bank soal)
 - `siswa.js`: panel data tiap siswa, dipakai pengajar dan orang tua
+- `presensi.js`: presensi harian dan unduhan Excel (`exceljs.js` alat pembuatnya, tidak perlu diubah)
+- `masukan.js`: masukan orang tua dan tanggapannya
 - `psikologi.js`: pemantauan psikologis dan rangkumannya
 - `laporan.js`: template laporan PDF (warna, susunan, tulisan)
 - `laporan-aset.js`, `jspdf.js`: huruf, gambar, dan alat pembuat PDF, tidak perlu diubah

@@ -1,10 +1,11 @@
-// Ruang Super Admin: mengatur siapa yang boleh masuk dan sebagai apa.
-import {buatSiswa} from '/alat.js?v=18';
-const TENTANG={ortu:'Hanya bisa melihat jadwal, PR, hasil latihan, dan laporan anak yang dipilih di sini.',pengajar:'Bisa mengelola siswa, PR, materi, bank soal, laporan, dan pendaftar.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
+// Menu Akun dan Situs. Pengajar hanya mengelola akun orang tua; akun Pengajar dan Super Admin hanya diatur Super Admin.
+import {buatSiswa} from '/alat.js?v=21';
+const TENTANG={ortu:'Hanya bisa melihat jadwal, PR, hasil latihan, dan laporan anak yang dipilih di sini.',pengajar:'Hampir sama dengan Super Admin, tetapi tidak bisa menambah atau mengubah akun Pengajar dan Super Admin.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
 const URUT=['superadmin','pengajar','ortu'];
 const SALAH={'auth/email-already-in-use':'Email ini sudah punya akun lama. Hapus dulu di Firebase (Authentication, Users), lalu coba lagi.','auth/weak-password':'Kata sandi terlalu lemah. Pakai minimal 8 karakter.','auth/password-does-not-meet-requirements':'Kata sandi belum memenuhi syarat di Firebase.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/operation-not-allowed':'Login Email/Password belum diaktifkan di Firebase.','auth/admin-restricted-operation':'Pembuatan akun sedang dimatikan di Firebase (Authentication, Settings, User actions).'};
 export function akun(ctx){
   const {A,initializeApp,config,$,el,F,db,user,PERAN,hapus,kabarkan,gagal}=ctx;
+  const utama=user.role==='superadmin';if(!utama)$('aRole').replaceChildren(el('option',{value:'ortu',textContent:PERAN.ortu}));
   let data=[];const jelas=()=>{$('aTentang').textContent=TENTANG[$('aRole').value];const o=$('aRole').value==='ortu',b=!$('aSiswa').value;document.querySelectorAll('.untukOrtu').forEach(n=>n.hidden=!o||(n.classList.contains('anakBaru')&&!b))};$('aSiswa').onchange=()=>jelas();
   // Pilihan anak mengikuti daftar siswa yang ada
   ctx.siswaBerubah=()=>{const p=$('aSiswa').value;$('aSiswa').replaceChildren(el('option',{value:'',textContent:'Anak baru, nomor dibuat otomatis'}),...(ctx.siswa??[]).filter(s=>s.nomor).map(s=>el('option',{value:s.id,textContent:`${s.nama} (${s.nomor})`})));$('aSiswa').value=(ctx.siswa??[]).some(s=>s.id===p)?p:'';jelas()};ctx.siswaBerubah();
@@ -28,9 +29,9 @@ export function akun(ctx){
     let nomor='';const ok=await kabarkan(k,async()=>{await F.setDoc(dok(email),{nama,role,...(uid?{uid}:{}),ditambahOleh:user.email,ditambahPada:F.serverTimestamp()});if(lama){await F.updateDoc(F.doc(db,'siswa',lama.id),{wali:F.arrayUnion(email)});nomor=lama.nomor}else if(ortu)nomor=await buatSiswa(ctx,anak,[email])},'');t.disabled=false;
     if(ok){$('aSandi').value=$('aAnak').value=$('aSiswa').value='';k.textContent=`${nama} sudah didaftarkan${nomor?` dan terhubung ke ${lama?lama.nama:anak.nama}, nomor siswa ${nomor}`:''}. Minta ia membuka ${location.host}/masuk ${pakaiSandi?'dengan email dan kata sandi awal tadi':'lalu pilih Lanjutkan dengan Google'}.`;$('aNama').value=$('aEmail').value='';$('aRole').value='ortu';jelas();$('aNama').focus()}};
   const jumlahLain=el('p',{className:'kecil'}),kb=el('p',{className:'info'});kb.setAttribute('role','status');
-  F.onSnapshot(F.collection(db,'akses'),s=>{
+  F.onSnapshot(utama?F.collection(db,'akses'):F.query(F.collection(db,'akses'),F.where('role','==','ortu')),s=>{
     data=s.docs.map(d=>({email:d.id,...d.data()})).sort((a,b)=>URUT.indexOf(a.role)-URUT.indexOf(b.role)||(a.nama??'').localeCompare(b.nama??''));
-    $('jumlahAkun').textContent=`${data.length} akun`;
+    $('jumlahAkun').textContent=`${data.length} akun${utama?'':' orang tua'}`;
     $('listAkun').replaceChildren(...data.map(d=>{
       const aku=d.email===user.email,kabar=el('p',{className:'info'});kabar.setAttribute('role','status');
       const kiri=el('div',{},el('h2',{textContent:d.nama||d.email}),el('p',{className:'kecil',textContent:`${d.email}, ${d.uid?'kata sandi':'Google'}`}));
@@ -40,7 +41,7 @@ export function akun(ctx){
       bn.onclick=()=>{if(nm.hidden){nm.hidden=false;bn.textContent='Simpan nama';return nm.focus()}const n=nm.value.trim();if(!n)return nm.focus();if(n===d.nama){nm.hidden=true;bn.textContent='Ubah nama';return}kabarkan(kabar,()=>F.updateDoc(dok(d.email),{nama:n,...cap()}),'Nama tersimpan')};
       kiri.append(nm,bn);
       if(aku)return el('article',{className:'org akun'},kiri,el('div',{},el('p',{textContent:PERAN[d.role]}),kabar),el('p',{className:'kecil',textContent:'Akun Anda. Peran dan aksesnya hanya bisa diubah Super Admin lain.'}));
-      const st=el('select');st.setAttribute('aria-label',`Peran ${d.nama}`);URUT.forEach(r=>st.append(el('option',{value:r,textContent:PERAN[r],selected:r===d.role})));
+      const st=el('select',{hidden:!utama});st.setAttribute('aria-label',`Peran ${d.nama}`);URUT.forEach(r=>st.append(el('option',{value:r,textContent:PERAN[r],selected:r===d.role})));
       const ya=el('button',{className:'btn dark',type:'button',textContent:'Simpan peran',hidden:true});
       st.onchange=()=>{ya.hidden=st.value===d.role;kabar.textContent=ya.hidden?'':TENTANG[st.value]};
       ya.onclick=()=>kabarkan(kabar,()=>F.updateDoc(dok(d.email),{role:st.value,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'Peran tersimpan');
@@ -52,11 +53,11 @@ export function akun(ctx){
         bs.disabled=true;let uid;try{uid=await buatAkun(d.email,ps.value)}catch(x){console.error(x.code);kabar.textContent=SALAH[x.code]??'Belum berhasil. Periksa koneksi, lalu coba lagi.';bs.disabled=false;return}
         await kabarkan(kabar,()=>F.updateDoc(dok(d.email),{uid,ditambahOleh:user.email,ditambahPada:F.serverTimestamp()}),'');bs.disabled=false};
       // Hanya pengajar yang ditunjuk bisa membuka pemantauan psikologis
-      const psi=d.psikologis===true,bp=el('button',{className:'tipis biasa',type:'button',textContent:psi?'Cabut akses psikologis':'Jadikan pemantau psikologis',hidden:d.role!=='pengajar'});
+      const psi=d.psikologis===true,bp=el('button',{className:'tipis biasa',type:'button',textContent:psi?'Cabut akses psikologis':'Jadikan pemantau psikologis',hidden:!utama||d.role!=='pengajar'});
       bp.onclick=()=>kabarkan(kabar,()=>F.updateDoc(dok(d.email),{psikologis:!psi,...cap()}),'');
       if(psi&&d.role==='pengajar')kiri.append(el('p',{className:'kecil',textContent:'Pemantau psikologis'}));
       return el('article',{className:'org akun'},kiri,el('div',{},st,kabar,ya,ps,bs,bp),hapus('Cabut akses','Ya, cabut akses',()=>kabarkan(kabar,async()=>{await lepas(d.email);await F.deleteDoc(dok(d.email))},'')))}));
-    const lain=data.filter(d=>d.email!==user.email);$('bersihkan').hidden=!lain.length;jumlahLain.textContent=`Kosongkan ${lain.length} akun lain sekaligus. Akun Anda tetap ada. Data siswa dan pendaftar tidak ikut terhapus.`},gagal);
+    const lain=data.filter(d=>d.email!==user.email);$('bersihkan').hidden=!utama||!lain.length;jumlahLain.textContent=`Kosongkan ${lain.length} akun lain sekaligus. Akun Anda tetap ada. Data siswa dan pendaftar tidak ikut terhapus.`},gagal);
   $('bersihkan').append(jumlahLain,hapus('Kosongkan semua akun lain','Ya, kosongkan',()=>kabarkan(kb,async()=>{const s=data.filter(d=>d.email!==user.email);for(const d of s)if(d.role==='ortu')await lepas(d.email);for(let i=0;i<s.length;i+=15){const b=F.writeBatch(db);s.slice(i,i+15).forEach(d=>b.delete(dok(d.email)));await b.commit()}},'')),kb);
 }
 
