@@ -1,5 +1,5 @@
 // Pemantauan psikologis. Catatan hanya untuk pemantau yang ditunjuk; orang tua hanya menerima rangkuman yang diterbitkan.
-import {el,tanggalLokal,bacaTanggal,daftarSemester,info,kabar,isian,pantau} from '/alat.js?v=24';
+import {el,tanggalLokal,bacaTanggal,daftarSemester,info,kabar,isian,pantau} from '/alat.js?v=25';
 export const ASPEK=[['emosi','Mengelola emosi'],['percaya','Percaya diri'],['motivasi','Motivasi belajar'],['fokus','Fokus saat belajar'],['mandiri','Kemandirian'],['sosial','Bergaul dengan teman']];
 export const TINGKAT=['Belum diamati','Perlu didukung','Mulai berkembang','Berkembang baik'];
 const LANJUT=['Tidak perlu tindak lanjut','Pantau lagi','Bicarakan dengan orang tua','Sarankan ke psikolog atau dokter'];

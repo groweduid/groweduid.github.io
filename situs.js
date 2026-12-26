@@ -1,6 +1,6 @@
 {
 /* Data bawaan. Isi yang disimpan Super Admin di menu Situs akan menggantikannya. */
-let WA='6288741093704';
+let WA='6288741093704',CP={nama:'',wa:''};
 let ALAMAT='';
 let SKRIP=''; // alamat Apps Script pengganti dari menu Situs
 const $=i=>document.getElementById(i);
@@ -52,7 +52,7 @@ const gambarKontak=()=>{const k=$('kontak');if(!k)return;k.replaceChildren();
   if(ALAMAT)k.append('Alamat: '+ALAMAT)};
 gambarKontak();
 /* Isi terbaru dari menu Situs. Salinan terakhir dipakai dulu supaya tampilan tidak berkedip. */
-const pakai=d=>{if(/^[1-9][0-9]{8,14}$/.test(d?.wa))WA=d.wa;if(typeof d?.alamat==='string')ALAMAT=d.alamat;if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d?.skrip))SKRIP=d.skrip;else SKRIP='';if(Array.isArray(d?.pengajar)&&d.pengajar.length)tutors=d.pengajar.map(t=>({...t,nama:String(t.nama??'')}));gambarKontak();gambarPengajar()};
+const pakai=d=>{if(/^[1-9][0-9]{8,14}$/.test(d?.wa))WA=d.wa;if(typeof d?.alamat==='string')ALAMAT=d.alamat;CP={nama:String(d?.cpNama??'').trim(),wa:/^[1-9][0-9]{8,14}$/.test(d?.cpWa)?d.cpWa:''};if(CP.nama)document.querySelectorAll('.cp').forEach(n=>n.textContent=CP.nama);if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d?.skrip))SKRIP=d.skrip;else SKRIP='';if(Array.isArray(d?.pengajar)&&d.pengajar.length)tutors=d.pengajar.map(t=>({...t,nama:String(t.nama??'')}));gambarKontak();gambarPengajar()};
 const buka=v=>v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields??{}).map(([k,x])=>[k,buka(x)])):v.arrayValue?(v.arrayValue.values??[]).map(buka):Object.values(v)[0];
 try{const c=localStorage.getItem('situs');if(c)pakai(JSON.parse(c))}catch{}
 fetch('https://firestore.googleapis.com/v1/projects/growedu-id/databases/(default)/documents/setelan/situs').then(r=>r.ok?r.json():null).then(j=>{if(!j?.fields)return;const d=buka({mapValue:{fields:j.fields}});pakai(d);try{localStorage.setItem('situs',JSON.stringify(d))}catch{}}).catch(()=>{});
@@ -102,25 +102,34 @@ if(reg){
   // 0812..., 812..., +62 812... menjadi 62812...; nomor negara lain dibiarkan
   const rapikanWA=v=>{const n=v.replace(/[^0-9]/g,'').replace(/^00/,'');return n.startsWith('0')?'62'+n.slice(1):n.startsWith('8')&&!v.trim().startsWith('+')?'62'+n:n};
   const salah=(n,t)=>{$('e-'+n).textContent=t;R(n).setAttribute('aria-invalid',t?'true':'false');return !t};
+  // Program Privat: minta hari dan jam, lalu arahkan ke contact person
+  const privat=()=>R('prog').value==='Privat',hariP=()=>[...reg.querySelectorAll('[name=hari]:checked')].map(n=>n.value);
   const cek={
     ortu:()=>salah('ortu',R('ortu').value.trim().length>=2?'':'Isi nama orang tua atau wali.'),
     wa:()=>salah('wa',/^[1-9][0-9]{8,14}$/.test(rapikanWA(R('wa').value))?'':'Isi nomor WhatsApp aktif, misalnya 0812 3456 7890.'),
+    hari:()=>{const t=privat()&&!hariP().length?'Pilih minimal satu hari.':'';$('e-hari').textContent=t;return !t},
+    jam:()=>salah('jam',privat()&&!R('jam').value?'Isi jam mulai yang diinginkan.':''),
     setuju:()=>salah('setuju',R('setuju').checked?'':'Centang persetujuan supaya kami boleh menghubungi Anda.')};
-  reg.addEventListener('input',e=>{gl.forEach(g=>g());const n=e.target.name;if(cek[n]&&R(n).getAttribute('aria-invalid')==='true')cek[n]();$('hit').textContent=R('catatan').value.length+' dari 500'});
+  reg.addEventListener('input',e=>{gl.forEach(g=>g());$('privat').hidden=!privat();const n=e.target.name;if(n==='hari')return $('e-hari').textContent&&cek.hari();if(cek[n]&&R(n).getAttribute('aria-invalid')==='true')cek[n]();$('hit').textContent=R('catatan').value.length+' dari 500'});
+  $('privat').hidden=!privat();addEventListener('pageshow',()=>$('privat').hidden=!privat());
   reg.addEventListener('submit',async e=>{e.preventDefault();
-    const gagal=Object.keys(cek).filter(n=>!cek[n]());if(gagal.length)return R(gagal[0]).focus();
+    const gagal=Object.keys(cek).filter(n=>!cek[n]());if(gagal.length)return (gagal[0]==='hari'?reg.querySelector('[name=hari]'):R(gagal[0])).focus();
     if(R('situsweb').value)return;
     const b=$('kirim');b.disabled=true;b.textContent='Mengirim';$('stat').textContent='';
     try{
-      const {SDK,config,SKRIP:bawaan}=await import('/firebase.js?v=24');
+      const {SDK,config,SKRIP:bawaan}=await import('/firebase.js?v=25');
       const [{initializeApp},F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore-lite.js')]);
       reg.db||=F.getFirestore(initializeApp(config));
-      const kirim=F.addDoc(F.collection(reg.db,'pendaftar'),{ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim(),setuju:true,status:'Baru',dibuat:F.serverTimestamp()});
+      const kirim=F.addDoc(F.collection(reg.db,'pendaftar'),{ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim(),...(privat()?{hari:hariP().join(', '),jam:R('jam').value}:{}),setuju:true,status:'Baru',dibuat:F.serverTimestamp()});
       await Promise.race([kirim,new Promise((_,x)=>setTimeout(()=>x(new Error('lama')),20000))]);
       // Beri tahu lewat email. Kalau gagal, datanya tetap aman di daftar Pendaftar.
-      fetch(SKRIP||bawaan,{method:'POST',keepalive:true,body:JSON.stringify({aksi:'daftar',ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:R('catatan').value.trim()})}).catch(console.error);
+      fetch(SKRIP||bawaan,{method:'POST',keepalive:true,body:JSON.stringify({aksi:'daftar',ortu:R('ortu').value.trim(),wa:rapikanWA(R('wa').value),jenjang:R('level').value,program:R('prog').value,catatan:[privat()?`Ingin privat ${hariP().join(', ')} jam ${R('jam').value}.`:'',R('catatan').value.trim()].filter(Boolean).join(' ').slice(0,500)})}).catch(console.error);
       $('halo').textContent=R('ortu').value.trim();
       $('lanjut').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Halo Grow Edu, saya ${R('ortu').value.trim()}. Saya baru mengisi formulir pendaftaran untuk jenjang ${R('level').value}, ${R('prog').value}.`)}`;
+      if(privat()){const cp=CP.nama||'contact person kami';$('sukses').querySelector('h2').textContent='Pendaftaran terkirim, sekarang atur jadwalnya';
+        $('pesanS').textContent=`Terima kasih, ${R('ortu').value.trim()}. Anda sedang diarahkan ke WhatsApp ${cp} untuk membuat janji jadwal privat. Kalau tidak terbuka sendiri, tekan tombol di bawah.`;
+        $('lanjut').textContent='Buat janji lewat WhatsApp';$('lanjut').href=`https://wa.me/${CP.wa||WA}?text=${encodeURIComponent(`Halo${CP.nama?' '+CP.nama:' Grow Edu'}, saya ${R('ortu').value.trim()}. Saya baru mendaftar program Privat untuk jenjang ${R('level').value}. Saya ingin membuat janji untuk mengatur jadwalnya. Pilihan saya hari ${hariP().join(', ')}, mulai jam ${R('jam').value}. Kapan kita bisa membicarakannya?`)}`;
+        setTimeout(()=>location.assign($('lanjut').href),3000)}
       reg.hidden=true;$('sukses').hidden=false;$('sukses').focus();
     }catch(x){console.error(x);b.disabled=false;b.textContent='Kirim pendaftaran';
       $('stat').textContent='Pendaftaran belum terkirim. Periksa koneksi internet lalu coba lagi, atau hubungi kami lewat WhatsApp.'}

@@ -1,5 +1,5 @@
 // Jadwal materi: rencana mengajar per minggu, dilihat dan diatur semua pengajar.
-import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,tautan,info,kabar,isian} from '/alat.js?v=24';
+import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,tautan,info,kabar,isian} from '/alat.js?v=25';
 const geser=(t,n)=>{const[a,b,c]=t.split('-').map(Number);return tanggalLokal(new Date(a,b-1,c+n))};
 const hariKe=t=>{const[a,b,c]=t.split('-').map(Number);return (new Date(a,b-1,c).getDay()+6)%7};
 const senin=t=>geser(t,-hariKe(t)),SEMUA='Semua program';

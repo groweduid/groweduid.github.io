@@ -1,9 +1,9 @@
 // Data siswa. Panel yang sama dipakai pengajar (bisa mengubah) dan orang tua (membaca, menambah PR dan jadwal di rumah).
-import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian} from '/alat.js?v=24';
-import {unduhLaporan,kutipan} from '/laporan.js?v=24';
-import {hapusPresensi} from '/presensi.js?v=24';
-import {masukanOrtu} from '/masukan.js?v=24';
-import {psikologis,terbit,rangkumanTerbit,tampilRangkuman} from '/psikologi.js?v=24';
+import {el,HARI,JENJANG,PROGRAM,tanggalLokal,bacaTanggal,rapi,daftarSemester,tautan,info,kabar,isian,pantau,bagian} from '/alat.js?v=25';
+import {unduhLaporan,kutipan} from '/laporan.js?v=25';
+import {hapusPresensi} from '/presensi.js?v=25';
+import {masukanOrtu} from '/masukan.js?v=25';
+import {psikologis,terbit,rangkumanTerbit,tampilRangkuman} from '/psikologi.js?v=25';
 const CAPAIAN=['Perlu didampingi','Mulai paham','Sudah mandiri'],STATUS=['Belum dikerjakan','Sedang dikerjakan','Selesai'];
 const terbaru=k=>(a,b)=>String(b[k]??'').localeCompare(String(a[k]??''));
 

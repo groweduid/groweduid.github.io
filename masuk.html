@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="/gaya.css?v=24">
+<link rel="stylesheet" href="/gaya.css?v=25">
 </head>
 <body>
 
@@ -53,6 +53,7 @@
     <section id="r-pr" hidden></section>
     <section id="r-materi" hidden></section>
     <section id="r-jadwal" hidden></section>
+    <section id="r-mengajar" hidden></section>
     <section id="r-soal" hidden></section>
     <section id="r-masukan" hidden></section>
     <section id="r-akun" hidden>
@@ -78,6 +79,8 @@
       <div class="kepala"><h1>Isi situs</h1></div>
       <form class="kotak" id="formSitus" novalidate>
         <div><label class="t" for="tWa">Nomor WhatsApp Grow Edu</label><input class="isian" id="tWa" type="tel" inputmode="tel" maxlength="24" autocomplete="off"></div>
+        <div><label class="t" for="tCp">Nama contact person privat</label><input class="isian" id="tCp" maxlength="60" autocomplete="off"></div>
+        <div><label class="t" for="tCpWa">WhatsApp contact person (kosongkan untuk memakai nomor utama)</label><input class="isian" id="tCpWa" type="tel" inputmode="tel" maxlength="24" autocomplete="off"></div>
         <div class="dua"><label class="t" for="tAlamat">Alamat</label><input class="isian" id="tAlamat" maxlength="200" autocomplete="off"></div>
         <div class="penuh"><label class="t" for="tDrive">Alamat Apps Script lain (kosongkan untuk memakai yang bawaan)</label><input class="isian" id="tDrive" type="url" maxlength="300" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></div>
         <fieldset class="penuh"><legend>Pengajar di halaman Tentang</legend><div id="tPengajar"></div><button class="btn line" type="button" id="tTambah">Tambah pengajar</button></fieldset>
@@ -91,6 +94,6 @@
 
 </div>
 
-<script type="module" src="/masuk.js?v=24"></script>
+<script type="module" src="/masuk.js?v=25"></script>
 </body>
 </html>

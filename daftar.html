@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="/gaya.css?v=24">
+<link rel="stylesheet" href="/gaya.css?v=25">
 </head>
 <body>
 
@@ -84,12 +84,14 @@
       <label><input type="radio" name="prog" value="Calistung"><b>Calistung</b><small>Belajar membaca, menulis, dan berhitung</small><i></i></label>
       <label><input type="radio" name="prog" value="Belum yakin"><b>Belum yakin</b><small>Kami bantu memilihkan</small><i></i></label>
     </div></fieldset>
+    <fieldset id="privat" hidden><legend>Hari yang diinginkan untuk privat</legend><div class="hariP"><label><input type="checkbox" name="hari" value="Senin"><span>Senin</span></label><label><input type="checkbox" name="hari" value="Selasa"><span>Selasa</span></label><label><input type="checkbox" name="hari" value="Rabu"><span>Rabu</span></label><label><input type="checkbox" name="hari" value="Kamis"><span>Kamis</span></label><label><input type="checkbox" name="hari" value="Jumat"><span>Jumat</span></label><label><input type="checkbox" name="hari" value="Sabtu"><span>Sabtu</span></label><label><input type="checkbox" name="hari" value="Minggu"><span>Minggu</span></label></div><p class="err" id="e-hari"></p>
+      <label class="t" for="jam">Jam mulai yang diinginkan</label><input class="isian" id="jam" name="jam" type="time" aria-describedby="e-jam"><p class="err" id="e-jam"></p><p class="ketP">Setelah formulir terkirim, Anda diarahkan ke WhatsApp <span class="cp">contact person kami</span> untuk membuat janji. Jadwal pastinya disesuaikan dengan guru yang luang.</p></fieldset>
     <div><label class="t" for="catatan">Yang perlu kami ketahui (boleh kosong)</label><textarea id="catatan" name="catatan" rows="3" maxlength="500" aria-describedby="hit"></textarea><p class="hit" id="hit">0 dari 500</p></div>
     <div class="jebak" aria-hidden="true"><label>Situs web<input name="situsweb" tabindex="-1" autocomplete="off"></label></div>
     <div><label class="setuju"><input type="checkbox" name="setuju" required aria-describedby="e-setuju"><span>Saya orang tua atau wali anak, dan setuju data ini dipakai Grow Edu untuk menghubungi saya soal pendaftaran.</span></label><p class="err" id="e-setuju"></p></div>
     <div><button class="btn dark" id="kirim" type="submit">Kirim pendaftaran</button><p class="err" role="alert" id="stat"></p></div>
   </form>
-  <div class="sukses" id="sukses" tabindex="-1" hidden><h2>Pendaftaran terkirim</h2><p>Terima kasih, <span id="halo"></span>. Kami akan menghubungi Anda lewat WhatsApp. Kalau ingin lebih cepat, Anda juga bisa menyapa kami duluan.</p><a class="btn dark" id="lanjut" target="_blank" rel="noopener">Sapa lewat WhatsApp</a></div>
+  <div class="sukses" id="sukses" tabindex="-1" hidden><h2>Pendaftaran terkirim</h2><p id="pesanS">Terima kasih, <span id="halo"></span>. Kami akan menghubungi Anda lewat WhatsApp. Kalau ingin lebih cepat, Anda juga bisa menyapa kami duluan.</p><a class="btn dark" id="lanjut" target="_blank" rel="noopener">Sapa lewat WhatsApp</a></div>
   <ol class="alur"><li><b>Anda mengisi formulir</b>Nama anak belum perlu ditulis.</li><li><b>Kami menghubungi Anda</b>Kita bicarakan kebutuhan dan kebiasaan belajar anak.</li><li><b>Program dipilih bersama</b>Anda memutuskan setelah semuanya jelas.</li></ol>
 </div></section></main>
 
@@ -100,6 +102,6 @@
 </footer>
 </div>
 
-<script src="/situs.js?v=24"></script>
+<script src="/situs.js?v=25"></script>
 </body>
 </html>

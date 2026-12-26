@@ -1,7 +1,7 @@
 // Ruang kelas pengajar: daftar siswa, PR semua siswa, materi, dan bank soal.
-import {el,tanggalLokal,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,PDFGAMBAR,buatSiswa} from '/alat.js?v=24';
-import {tombolExcel} from '/presensi.js?v=24';
-import {panel,barisTugas} from '/siswa.js?v=24';
+import {el,tanggalLokal,JENJANG,PROGRAM,rapi,tautan,info,kabar,isian,pantau,cetak,unggah,TERIMA,PDFGAMBAR,buatSiswa} from '/alat.js?v=25';
+import {tombolExcel} from '/presensi.js?v=25';
+import {panel,barisTugas} from '/siswa.js?v=25';
 const abjad=k=>(a,b)=>String(a[k]??'').localeCompare(String(b[k]??''),'id');
 const kepala=(t,...x)=>el('div',{className:'kepala'},el('h1',{textContent:t}),...x);
 const lipat=(b,f,buka,tutup)=>{f.hidden=true;b.setAttribute('aria-expanded',false);b.onclick=()=>{f.hidden=!f.hidden;b.textContent=f.hidden?buka:tutup;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.querySelector('input,select,textarea')?.focus()}};
@@ -58,7 +58,7 @@ export function soal(ctx,wadah){const {F,db,user,hapus,kabarkan}=ctx,t=el('butto
   /* File PDF dan gambar ikut masuk ke lembar cetak. Kalau ada yang gagal, tidak dicetak setengah-setengah. */
   const kertas=async kunci=>{const x=terpilih();if(!x.length){k0.textContent='Pilih minimal satu soal.';return}
     const berkas=x.map(d=>kunci?d.fileKunci??[]:[...(d.tautan?[{nama:'Gambar soal',url:d.tautan}]:[]),...(d.fileSoal??[])]),jumlah=berkas.flat().length;tombolCetak.forEach(b=>b.disabled=true);
-    try{let gambar=x.map(()=>[]);if(jumlah){let jadi=0;const maju=()=>k0.textContent=`Menyiapkan file, ${jadi} dari ${jumlah} selesai`;maju();const {gambarCetak}=await import('/berkas.js?v=24');gambar=await Promise.all(berkas.map(async(b,i)=>{const g=b.length?await gambarCetak(ctx,b,i?0:190-6*String((kunci&&x[0].kunci)||x[0].pertanyaan).split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/80)),0)):[];jadi+=b.length;maju();return g}))}
+    try{let gambar=x.map(()=>[]);if(jumlah){let jadi=0;const maju=()=>k0.textContent=`Menyiapkan file, ${jadi} dari ${jumlah} selesai`;maju();const {gambarCetak}=await import('/berkas.js?v=25');gambar=await Promise.all(berkas.map(async(b,i)=>{const g=b.length?await gambarCetak(ctx,b,i?0:190-6*String((kunci&&x[0].kunci)||x[0].pertanyaan).split('\n').reduce((n,t)=>n+Math.max(1,Math.ceil(t.length/80)),0)):[];jadi+=b.length;maju();return g}))}
       k0.textContent='';await cetak(el('h2',{textContent:`${judul.value.trim()||'Latihan'}${kunci?', kunci jawaban':''}`}),...(kunci?[]:[el('p',{textContent:'Nama: ______________________    Nomor siswa: ______________    Tanggal: ______________'})]),
         el('ol',{},...x.map((d,i)=>el('li',{className:gambar[i].length?'pakaiBerkas':''},el('p',{className:'alinea',textContent:kunci?d.kunci||(gambar[i].length?d.pertanyaan:'(kunci belum diisi)'):d.pertanyaan}),...gambar[i]))))
     }catch(e){console.error(e);k0.textContent=e.pesan?`Belum bisa dicetak. ${e.pesan}`:'Belum bisa dicetak. Periksa koneksi, lalu coba lagi.'}

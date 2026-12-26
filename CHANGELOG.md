@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## v25
+- Pendaftar Privat memilih hari dan jam, lalu diarahkan ke WhatsApp contact person untuk membuat janji
+- Peran baru: Admin, di antara Super Admin dan Pengajar
+- Menu Jadwal mengajar: pengajar mengisi jamnya, Super Admin dan Admin memilih guru yang luang untuk privat tanpa bentrok
+- Nama dan WhatsApp contact person diatur di menu Situs
+- File baru: mengajar.js. Perlu aturan-firestore-v12 dan apps-script-v6
+
 ## v24
 - Program baru: Privat dan Calistung
 - Jenjang baru: TK

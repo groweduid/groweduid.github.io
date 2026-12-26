@@ -1,10 +1,10 @@
 // Masukan orang tua untuk Grow Edu. Dibaca pengirimnya, Pengajar, dan Super Admin.
-import {el,bacaTanggal,tanggalLokal,info,kabar,isian,pantau} from '/alat.js?v=24';
+import {el,bacaTanggal,tanggalLokal,info,kabar,isian,pantau} from '/alat.js?v=25';
 const TOPIK=['Cara mengajar','Perkembangan anak','Jadwal dan layanan','Tempat belajar','Lainnya'],PUAS=[['5','Sangat puas'],['4','Puas'],['3','Cukup'],['2','Kurang puas'],['1','Tidak puas']];
 const puas=n=>PUAS.find(p=>p[0]===String(n))?.[1]??'',hari=d=>d.dibuat?.toDate?bacaTanggal(tanggalLokal(d.dibuat.toDate())):'',baru=(a,b)=>(b.dibuat?.toMillis?.()??+(b.dibuat?.toDate?.()??0))-(a.dibuat?.toMillis?.()??+(a.dibuat?.toDate?.()??0));
 
 export const masukanOrtu=(ctx,s)=>{const {F,db,user,hapus,kabarkan}=ctx,akar=F.collection(db,'masukan');
-  return el('div',{},info('Ceritakan yang sudah baik dan yang perlu diperbaiki. Masukan ini dibaca pengajar dan Super Admin Grow Edu, tidak ditampilkan ke orang tua lain.'),
+  return el('div',{},info('Ceritakan yang sudah baik dan yang perlu diperbaiki. Masukan ini dibaca pengajar dan admin Grow Edu, tidak ditampilkan ke orang tua lain.'),
     isian([{k:'topik',label:'Tentang',jenis:'pilih',opsi:TOPIK},{k:'puas',label:'Seberapa puas Anda?',jenis:'pilih',opsi:PUAS},{k:'isi',label:'Masukan',jenis:'panjang',baris:4,maks:2000,wajib:true}],'Kirim masukan',
       async v=>{await F.addDoc(akar,{topik:v.topik,puas:Number(v.puas),isi:v.isi,email:user.email,nama:user.nama,siswa:s.id,namaSiswa:s.nama,status:'Baru',dibuat:F.serverTimestamp()});return 'Terima kasih, masukan Anda sudah terkirim.'}).f,
     pantau(F,F.query(akar,F.where('email','==',user.email)),baru,d=>{const k=kabar();return el('article',{className:'butir'},el('h3',{textContent:d.topik}),info([puas(d.puas),d.namaSiswa,hari(d)].filter(Boolean).join(', ')),el('p',{className:'alinea',textContent:d.isi}),
