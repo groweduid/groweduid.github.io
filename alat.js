@@ -1,7 +1,7 @@
 // Alat bersama untuk ruang pengajar dan orang tua.
-import {SKRIP} from '/firebase.js?v=23';
+import {SKRIP} from '/firebase.js?v=24';
 export const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak.filter(x=>x!=null));return n};
-export const JENJANG=['SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+export const JENJANG=['TK','SD','SMP','SMA'],PROGRAM=['Pendampingan PR','Belajar kelompok','Persiapan ujian','Privat','Calistung'],HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
 export const tanggalLokal=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const bacaTanggal=s=>{const[a,b,c]=String(s??'').split('-').map(Number);return a?new Date(a,b-1,c).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):''};
 export const rapi=s=>String(s??'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();

@@ -1,7 +1,7 @@
 // Halaman masuk dan pembagian ruang menurut peran.
 // Peran disimpan di Firestore, koleksi "akses", dengan ID dokumen = alamat email.
 // Kode ini hanya mengatur tampilan. Yang menjaga data adalah aturan Firestore.
-import {SDK,config} from '/firebase.js?v=23';
+import {SDK,config} from '/firebase.js?v=24';
 const $=i=>document.getElementById(i);
 const el=(t,p={},...anak)=>{const n=Object.assign(document.createElement(t),p);n.append(...anak);return n};
 const tampil=id=>['tunggu','pintu','tolak','ruang'].forEach(x=>$(x).hidden=x!==id);
@@ -63,14 +63,14 @@ async function buka(u){
   const ctx={A,initializeApp,config,$,el,F,db,user,tgl,PERAN,hapus,kabarkan,gagal,token:()=>auth.currentUser.getIdToken(),wa:'6288741093704'};
   try{
     try{const s=await F.getDoc(F.doc(db,'setelan','situs'));if(s.exists()&&s.data().wa)ctx.wa=s.data().wa}catch(e){console.error(e)}
-    const staf=[['siswa','Siswa'],['presensi','Presensi'],['pr','PR'],['materi','Materi'],['soal','Bank soal'],['pendaftar','Pendaftar']];
+    const staf=[['siswa','Siswa'],['presensi','Presensi'],['pr','PR'],['materi','Materi'],['jadwal','Jadwal materi'],['soal','Bank soal'],['pendaftar','Pendaftar']];
     const ruang=role==='ortu'?[]:[...staf,['masukan','Masukan'],['akun','Akun'],['situs','Situs']];
     const pilih=r=>{ruang.forEach(([k])=>$('r-'+k).hidden=k!==r);[...$('menu').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r))};
     $('menu').hidden=!ruang.length;
     $('menu').replaceChildren(...ruang.map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>pilih(k)});b.dataset.r=k;return b}));
-    if(role==='ortu'){(await import('/wali.js?v=23')).wali(ctx,$('r-wali'));$('r-wali').hidden=false}
-    else{const kelas=await import('/kelas.js?v=23');['siswa','pr','materi','soal'].forEach(k=>kelas[k](ctx,$('r-'+k)));(await import('/pengajar.js?v=23')).pendaftar(ctx);
-      const a=await import('/admin.js?v=23');a.akun(ctx);a.situs(ctx);(await import('/masukan.js?v=23')).masukanAdmin(ctx,$('r-masukan'));(await import('/presensi.js?v=23')).presensi(ctx,$('r-presensi'));pilih('siswa')}
+    if(role==='ortu'){(await import('/wali.js?v=24')).wali(ctx,$('r-wali'));$('r-wali').hidden=false}
+    else{const kelas=await import('/kelas.js?v=24');['siswa','pr','materi','soal'].forEach(k=>kelas[k](ctx,$('r-'+k)));(await import('/pengajar.js?v=24')).pendaftar(ctx);
+      const a=await import('/admin.js?v=24');a.akun(ctx);a.situs(ctx);(await import('/masukan.js?v=24')).masukanAdmin(ctx,$('r-masukan'));(await import('/presensi.js?v=24')).presensi(ctx,$('r-presensi'));(await import('/jadwal.js?v=24')).jadwalMateri(ctx,$('r-jadwal'));pilih('siswa')}
     tampil('ruang');
   }catch(e){terbuka='';gagal(e)}
 }

@@ -1,12 +1,12 @@
 // Presensi harian yang tersimpan di sistem, dan Excel untuk dicetak atau disimpan sebagai cadangan.
 // Satu dokumen per tanggal: presensi/{tanggal}.isi.{nomor siswa} = {s, nama, oleh, waktu}
-import {el,tanggalLokal,bacaTanggal,rapi,info,kabar} from '/alat.js?v=23';
+import {el,tanggalLokal,bacaTanggal,rapi,info,kabar} from '/alat.js?v=24';
 const KODE=[['H','Hadir'],['I','Izin'],['S','Sakit'],['A','Alpa']];
 const namaBulan=b=>{const[y,m]=b.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})};
 const akhir=b=>{const[y,m]=b.split('-').map(Number);return new Date(y,m,0).getDate()};
 const bulanIni=()=>tanggalLokal().slice(0,7);
 const rentang=({F,db},b)=>F.query(F.collection(db,'presensi'),F.where('tanggal','>=',`${b}-01`),F.where('tanggal','<=',`${b}-31`));
-let alat;const muat=()=>alat??=new Promise((y,x)=>{if(window.ExcelJS)return y();const s=document.createElement('script');s.src='/exceljs.js?v=23';s.onload=y;s.onerror=()=>{s.remove();alat=null;x(new Error('exceljs.js gagal dimuat'))};document.head.append(s)});
+let alat;const muat=()=>alat??=new Promise((y,x)=>{if(window.ExcelJS)return y();const s=document.createElement('script');s.src='/exceljs.js?v=24';s.onload=y;s.onerror=()=>{s.remove();alat=null;x(new Error('exceljs.js gagal dimuat'))};document.head.append(s)});
 
 /* hari=null berarti lembar kosong; kalau diisi, jadi rekap dari sistem */
 export async function unduhExcel(ctx,bulan,rekap){

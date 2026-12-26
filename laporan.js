@@ -29,13 +29,13 @@ export const kutipan=(nomor,semester)=>{const n=Number(String(nomor??'').replace
 
 const W=595.28,H=841.89,M=46,LEBAR=W-2*M,BAWAH=H-74,LH=16.5;
 let siap;
-const muat=()=>siap??=Promise.all([new Promise((y,x)=>{if(window.jspdf)return y();const s=document.createElement('script');s.src='/jspdf.js?v=23';s.onload=y;s.onerror=()=>{s.remove();x(new Error('jspdf.js gagal dimuat'))};document.head.append(s)}),import('/laporan-aset.js?v=23')]).then(a=>a[1]).catch(e=>{siap=null;throw e});
+const muat=()=>siap??=Promise.all([new Promise((y,x)=>{if(window.jspdf)return y();const s=document.createElement('script');s.src='/jspdf.js?v=24';s.onload=y;s.onerror=()=>{s.remove();x(new Error('jspdf.js gagal dimuat'))};document.head.append(s)}),import('/laporan-aset.js?v=24')]).then(a=>a[1]).catch(e=>{siap=null;throw e});
 /* Huruf yang tidak ada di font diganti huruf dasarnya, emoji dibuang */
 const bersih=s=>[...String(s??'').normalize('NFC').replace(/\r/g,'').replace(/\t/g,' ')].map(c=>/[\n\x20-\x7e\xa0-\xff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026]/.test(c)?c:c.normalize('NFKD').replace(/[^\x20-\x7e]/g,'')).join('');
 const angka=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:1});
 const telepon=w=>`+${w.slice(0,2)} ${w.slice(2,5)}-${w.slice(5,9)}-${w.slice(9)}`;
 
-import {ASPEK,TINGKAT,BATASAN} from '/psikologi.js?v=23';
+import {ASPEK,TINGKAT,BATASAN} from '/psikologi.js?v=24';
 export async function buatLaporan({siswa:s,laporan:d,bagian,wa,tanggal,psikologi:p0}){
   const aset=await muat(),doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});
   [['yeseva','Yeseva'],['figtree','Figtree'],['tebal','Tebal']].forEach(([k,n])=>{doc.addFileToVFS(n+'.ttf',aset[k]);doc.addFont(n+'.ttf',n,'normal')});

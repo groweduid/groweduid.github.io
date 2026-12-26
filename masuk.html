@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="/gaya.css?v=23">
+<link rel="stylesheet" href="/gaya.css?v=24">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
     <section id="r-presensi" hidden></section>
     <section id="r-pr" hidden></section>
     <section id="r-materi" hidden></section>
+    <section id="r-jadwal" hidden></section>
     <section id="r-soal" hidden></section>
     <section id="r-masukan" hidden></section>
     <section id="r-akun" hidden>
@@ -63,8 +64,8 @@
         <p class="penuh kecil" id="aTentang"></p>
         <div class="untukOrtu"><label class="t" for="aSiswa">Anak</label><select class="isian" id="aSiswa"><option value="">Anak baru, nomor dibuat otomatis</option></select></div>
         <div class="untukOrtu anakBaru"><label class="t" for="aAnak">Nama lengkap anak</label><input class="isian" id="aAnak" maxlength="80" autocomplete="off"></div>
-        <div class="untukOrtu anakBaru"><label class="t" for="aJenjang">Jenjang</label><select class="isian" id="aJenjang"><option>SD</option><option>SMP</option><option>SMA</option></select></div>
-        <div class="untukOrtu anakBaru"><label class="t" for="aProgram">Program</label><select class="isian" id="aProgram"><option>Pendampingan PR</option><option>Belajar kelompok</option><option>Persiapan ujian</option></select></div>
+        <div class="untukOrtu anakBaru"><label class="t" for="aJenjang">Jenjang</label><select class="isian" id="aJenjang"><option>TK</option><option selected>SD</option><option>SMP</option><option>SMA</option></select></div>
+        <div class="untukOrtu anakBaru"><label class="t" for="aProgram">Program</label><select class="isian" id="aProgram"><option>Pendampingan PR</option><option>Belajar kelompok</option><option>Persiapan ujian</option><option>Privat</option><option>Calistung</option></select></div>
         <div><label class="t" for="aCara">Cara masuk</label><select class="isian" id="aCara"><option value="google">Akun Google</option><option value="sandi">Email dan kata sandi</option></select></div>
         <div id="aSandiKotak" hidden><label class="t" for="aSandi">Kata sandi awal</label><input class="isian" id="aSandi" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
         <p class="penuh kecil" id="aCaraInfo"></p>
@@ -90,6 +91,6 @@
 
 </div>
 
-<script type="module" src="/masuk.js?v=23"></script>
+<script type="module" src="/masuk.js?v=24"></script>
 </body>
 </html>

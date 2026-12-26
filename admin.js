@@ -1,5 +1,5 @@
 // Menu Akun dan Situs. Pengajar hanya mengelola akun orang tua; akun Pengajar dan Super Admin hanya diatur Super Admin.
-import {buatSiswa} from '/alat.js?v=23';
+import {buatSiswa} from '/alat.js?v=24';
 const TENTANG={ortu:'Hanya bisa melihat jadwal, PR, hasil latihan, dan laporan anak yang dipilih di sini.',pengajar:'Hampir sama dengan Super Admin, tetapi tidak bisa menambah atau mengubah akun Pengajar dan Super Admin.',superadmin:'Bisa melakukan semua hal, termasuk mengubah isi situs serta menambah dan mencabut akun Super Admin lain.'};
 const URUT=['superadmin','pengajar','ortu'];
 const SALAH={'auth/email-already-in-use':'Email ini sudah punya akun lama. Hapus dulu di Firebase (Authentication, Users), lalu coba lagi.','auth/weak-password':'Kata sandi terlalu lemah. Pakai minimal 8 karakter.','auth/password-does-not-meet-requirements':'Kata sandi belum memenuhi syarat di Firebase.','auth/invalid-email':'Tulis alamat email dengan benar.','auth/operation-not-allowed':'Login Email/Password belum diaktifkan di Firebase.','auth/admin-restricted-operation':'Pembuatan akun sedang dimatikan di Firebase (Authentication, Settings, User actions).'};

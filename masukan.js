@@ -1,5 +1,5 @@
 // Masukan orang tua untuk Grow Edu. Dibaca pengirimnya, Pengajar, dan Super Admin.
-import {el,bacaTanggal,tanggalLokal,info,kabar,isian,pantau} from '/alat.js?v=23';
+import {el,bacaTanggal,tanggalLokal,info,kabar,isian,pantau} from '/alat.js?v=24';
 const TOPIK=['Cara mengajar','Perkembangan anak','Jadwal dan layanan','Tempat belajar','Lainnya'],PUAS=[['5','Sangat puas'],['4','Puas'],['3','Cukup'],['2','Kurang puas'],['1','Tidak puas']];
 const puas=n=>PUAS.find(p=>p[0]===String(n))?.[1]??'',hari=d=>d.dibuat?.toDate?bacaTanggal(tanggalLokal(d.dibuat.toDate())):'',baru=(a,b)=>(b.dibuat?.toMillis?.()??+(b.dibuat?.toDate?.()??0))-(a.dibuat?.toMillis?.()??+(a.dibuat?.toDate?.()??0));
 

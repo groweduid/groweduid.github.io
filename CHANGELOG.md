@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## v24
+- Program baru: Privat dan Calistung
+- Jenjang baru: TK
+- Menu Jadwal materi untuk Pengajar dan Super Admin: rencana mengajar per minggu
+- File baru: jadwal.js. Perlu aturan-firestore-v11 dan apps-script-v5
+
 ## v23
 - Cetak latihan dan cetak kunci memuat isi file PDF, JPG, dan PNG, semua halaman
 - File baru: berkas.js, pdfjs.js, pdfjs-worker.js. Perlu apps-script-v4

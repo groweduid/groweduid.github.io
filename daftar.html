@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Yeseva+One&display=swap">
-<link rel="stylesheet" href="/gaya.css?v=23">
+<link rel="stylesheet" href="/gaya.css?v=24">
 </head>
 <body>
 
@@ -75,11 +75,13 @@
   <form id="daftarForm" novalidate>
     <div><label class="t" for="ortu">Nama orang tua atau wali</label><input class="isian" id="ortu" name="ortu" autocomplete="name" maxlength="80" required aria-describedby="e-ortu"><p class="err" id="e-ortu"></p></div>
     <div><label class="t" for="wa">Nomor WhatsApp</label><input class="isian" id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required aria-describedby="e-wa"><p class="err" id="e-wa"></p></div>
-    <fieldset><legend>Jenjang anak</legend><div class="seg"><label><input type="radio" name="level" value="SD" checked>SD</label><label><input type="radio" name="level" value="SMP">SMP</label><label><input type="radio" name="level" value="SMA">SMA</label></div></fieldset>
+    <fieldset><legend>Jenjang anak</legend><div class="seg"><label><input type="radio" name="level" value="TK">TK</label><label><input type="radio" name="level" value="SD" checked>SD</label><label><input type="radio" name="level" value="SMP">SMP</label><label><input type="radio" name="level" value="SMA">SMA</label></div></fieldset>
     <fieldset><legend>Program yang diminati</legend><div class="kartu">
       <label><input type="radio" name="prog" value="Pendampingan PR" checked><b>Pendampingan PR</b><small>Dibantu saat mengerjakan tugas sekolah</small><i></i></label>
       <label><input type="radio" name="prog" value="Belajar kelompok"><b>Belajar kelompok</b><small>Berdiskusi dan berlatih bersama teman</small><i></i></label>
       <label><input type="radio" name="prog" value="Persiapan ujian"><b>Persiapan ujian</b><small>Mengulang materi sebelum ulangan</small><i></i></label>
+      <label><input type="radio" name="prog" value="Privat"><b>Privat</b><small>Satu anak belajar dengan satu guru</small><i></i></label>
+      <label><input type="radio" name="prog" value="Calistung"><b>Calistung</b><small>Belajar membaca, menulis, dan berhitung</small><i></i></label>
       <label><input type="radio" name="prog" value="Belum yakin"><b>Belum yakin</b><small>Kami bantu memilihkan</small><i></i></label>
     </div></fieldset>
     <div><label class="t" for="catatan">Yang perlu kami ketahui (boleh kosong)</label><textarea id="catatan" name="catatan" rows="3" maxlength="500" aria-describedby="hit"></textarea><p class="hit" id="hit">0 dari 500</p></div>
@@ -98,6 +100,6 @@
 </footer>
 </div>
 
-<script src="/situs.js?v=23"></script>
+<script src="/situs.js?v=24"></script>
 </body>
 </html>

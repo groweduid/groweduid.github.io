@@ -1,8 +1,8 @@
 // Mengambil file soal dari Google Drive lewat Apps Script, lalu mengubahnya jadi gambar siap cetak.
-import {el,alamatSkrip} from '/alat.js?v=23';
+import {el,alamatSkrip} from '/alat.js?v=24';
 const LEBAR=168,TINGGI=235,salah=p=>Object.assign(new Error(p),{pesan:p}),simpanan=new Map();
 const idDrive=u=>String(u??'').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/)?.slice(1).find(Boolean);
-let alat;const pdf=()=>alat??=import('/pdfjs.js?v=23').then(m=>{m.GlobalWorkerOptions.workerSrc='/pdfjs-worker.js?v=23';return m}).catch(e=>{alat=null;throw e});
+let alat;const pdf=()=>alat??=import('/pdfjs.js?v=24').then(m=>{m.GlobalWorkerOptions.workerSrc='/pdfjs-worker.js?v=24';return m}).catch(e=>{alat=null;throw e});
 const alamat=(c,t)=>new Promise((y,x)=>c.toBlob(b=>b?y(URL.createObjectURL(b)):x(new Error('toBlob')),t,.93));
 
 /* Tepi putih dibuang supaya soal setengah halaman tidak memakan satu halaman penuh */
